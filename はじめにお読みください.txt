@@ -1,0 +1,5 @@
+minecraft_trojan Mod Wiki
+
+このフォルダの index.html をブラウザ（Edge / Chrome など）で開いてください。
+インターネット接続は不要です。フォルダごとコピー・zip にして共有できます。
+（data フォルダも一緒に渡してください。index.html だけでは動きません。）

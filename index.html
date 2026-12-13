@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>minecraft_trojan Mod Wiki</title>
+<style>
+/* TROVE風：白地・黒文字・黄色アクセント1色 */
+:root{color-scheme:light;--bg:#fff;--fg:#111;--mut:#6b6b6b;--card:#fff;--bd:#111;--acc:#111;--y:#ffe600;--code:#fff;--hl:#ffe600;--hlfg:#111;
+--mono:"Consolas","BIZ UDGothic","MS Gothic",ui-monospace,monospace;--head:"Arial Black","Helvetica Neue","Yu Gothic UI","Meiryo",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--fg);font:15px/1.75 "Yu Gothic UI","Meiryo",system-ui,sans-serif}
+a{color:var(--fg);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{background:var(--y)}
+/* ヘッダー（雑誌の背表紙帯） */
+header.top{position:sticky;top:0;z-index:10;background:#fff;border-top:6px solid #111;border-bottom:3px solid #111}
+.bar{max-width:1180px;margin:auto;padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{font:900 22px/1 var(--head);letter-spacing:-.04em;color:#111;text-decoration:none;white-space:nowrap}
+.logo small{display:block;font:700 9px/1.4 var(--mono);letter-spacing:.22em;margin-top:3px}
+.logo:hover{background:none}
+.sbox{flex:1;min-width:260px;display:flex}
+#q{flex:1;min-width:0;padding:9px 12px;font-size:16px;border:2px solid #111;border-right:0;border-radius:0;background:#fff;color:#111;font-family:inherit}
+#q:focus{outline:none;box-shadow:inset 0 -4px 0 var(--y)}
+.sbtn{border:2px solid #111;background:var(--y);color:#111;font-family:inherit;font-weight:800;font-size:14px;line-height:1;padding:0 16px;cursor:pointer;letter-spacing:.08em;border-radius:0}
+.sbtn:hover{background:#111;color:var(--y)}
+.nav{display:flex;flex-wrap:wrap;font-size:14px;border:2px solid #111}
+.nav a{text-decoration:none;font-weight:800;padding:7px 12px;border-left:2px solid #111;white-space:nowrap}
+.nav a:first-child{border-left:0}
+.nav a.on{background:var(--y)}
+main{max-width:1180px;margin:auto;padding:20px 20px 80px}
+h1{font:900 30px/1.2 var(--head);letter-spacing:-.02em;margin:10px 0 14px}
+h2{display:inline-block;font-size:18px;font-weight:800;margin:32px 0 10px;background:#111;color:#fff;padding:5px 14px;letter-spacing:.02em}
+h2 em{font-style:normal;color:var(--y)}
+h3{font-weight:800}
+.mut{color:var(--mut)}.small{font-size:13px}
+/* チップ・フィルタ（選択中は黄色） */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{display:inline-block;border:1.5px solid #111;background:#fff;color:#111;border-radius:0;padding:3px 11px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit;line-height:1.6}
+.chip:hover{background:var(--y)}.chip.on{background:var(--y);border-color:#111;color:#111;box-shadow:inset 0 0 0 1px #111}
+.chip small{font-family:var(--mono);font-weight:400;margin-left:2px}
+/* 黄色ラベル（ジャンル・出典） */
+.badge{display:inline-block;font:400 11px/1.6 var(--mono);letter-spacing:.06em;border-radius:0;padding:0 6px;margin-right:6px;border:1.5px solid #111;color:#111;background:#fff;white-space:nowrap}
+.badge[class*="src"]{background:var(--y);font-family:inherit;font-weight:800;font-size:12px;letter-spacing:0}
+.badge.en{border:1px dashed #6b6b6b;color:#6b6b6b;background:#fff}
+.cat{display:inline-block;font-size:12px;font-weight:800;border-radius:0;padding:0 7px;color:#111;background:var(--y);border:1.5px solid #111;line-height:1.6;vertical-align:middle}
+/* 検索結果＝番号付きの目次 */
+#rl{counter-reset:r;border-top:3px solid #111}
+.res{display:grid;grid-template-columns:62px 1fr;column-gap:12px;background:#fff;border:0;border-bottom:1px solid #111;border-radius:0;padding:14px 4px 14px 0;margin:0;cursor:pointer}
+.res::before{counter-increment:r;content:counter(r,decimal-leading-zero);grid-column:1;grid-row:1/4;font:900 26px/1 var(--head);letter-spacing:-.03em;padding-top:4px}
+.res>*{grid-column:2}
+.res .small{grid-row:1}.res .t{grid-row:2;font-weight:800;font-size:17px;line-height:1.5;margin:4px 0 2px}.res .sn{grid-row:3;font-size:13.5px;color:#555;overflow-wrap:anywhere}
+.res:hover{background:#fffbd1}.res:hover .t{text-decoration:underline}
+.res .small a{font-weight:700}.res .small .mut{font-family:var(--mono);font-size:12px}
+mark{background:linear-gradient(transparent 38%,var(--hl) 38%);color:var(--hlfg);padding:0 1px;font-weight:700}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 8px}
+.filters>.mut{font-family:var(--mono)}
+select{padding:5px 8px;border-radius:0;border:1.5px solid #111;background:#fff;color:#111;font:inherit;font-size:14px;font-weight:700}
+/* 索引の大見出し */
+.ixh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid #111;padding-bottom:8px;margin:4px 0 12px}
+.ixh h1{font-size:44px;line-height:.95;letter-spacing:-.04em;margin:0}
+.ixh .q{font-weight:800;font-size:15px}.ixh .q b{background:linear-gradient(transparent 50%,var(--y) 50%)}
+.kick{font:700 11px/1.5 var(--mono);letter-spacing:.2em;color:#111;text-transform:uppercase}
+/* 枠・本文 */
+.box{background:#fff;border:2px solid #111;border-radius:0;padding:14px 18px;margin:14px 0}
+.box>h1{background:#111;color:#fff;margin:4px -18px 14px;padding:10px 18px;font-size:26px}
+.box>h1:first-child{margin-top:-14px}
+.box>h1 .badge{background:#fff}
+.box>h1 mark{background:var(--y);color:#111;padding:0 3px}
+.art h3{font-size:17px;margin:18px 0 6px;padding-bottom:3px;border-bottom:3px solid #111}.art h4{font-size:15px;margin:12px 0 2px;color:#111}
+.art h4::before{content:"";display:inline-block;width:10px;height:10px;background:var(--y);border:1.5px solid #111;margin-right:6px;vertical-align:1px}
+.art ul{margin:4px 0;padding-left:1.3em}.art p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{background:#fff;border:1.5px solid #111;padding:10px;border-radius:0;overflow:auto;font:13px/1.6 var(--mono);white-space:pre-wrap}
+/* Mod一覧＝番号付き索引 */
+.grid{columns:2 440px;column-gap:32px;counter-reset:m;border-top:3px solid #111}
+.mcard{position:relative;break-inside:avoid;background:#fff;border:0;border-bottom:1px solid #111;border-radius:0;padding:10px 4px 10px 56px;cursor:pointer}
+.mcard::before{counter-increment:m;content:counter(m,decimal-leading-zero);position:absolute;left:0;top:11px;font:900 19px/1 var(--head);letter-spacing:-.03em}
+.mcard:hover{background:#fffbd1}.mcard b{display:block;font-size:16px;font-weight:800}.mcard>span:last-child{font-size:13px;color:#555}
+.cg{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:5px 0;border-top:1px solid #111;font-size:13px}
+.cg>.mut{font-family:var(--mono);color:#111}
+.names{font-size:14px}.names div{padding:3px 0;border-bottom:1px solid #ddd}
+details>summary{cursor:pointer;font-weight:800}
+/* 番号付きリスト */
+.list{counter-reset:li}
+.list a{display:block;break-inside:avoid;padding:6px 0 6px 40px;position:relative;text-decoration:none;border-bottom:1px solid #111;font-weight:600}
+.list a::before{counter-increment:li;content:counter(li,decimal-leading-zero);position:absolute;left:0;top:7px;font:900 14px/1.4 var(--head);color:#111}
+.list a:hover{text-decoration:underline}
+.cols{columns:2 340px;column-gap:32px}
+.more{display:block;margin:18px auto;padding:9px 26px;background:#111;color:#fff;border-color:#111;font-size:14px}.more:hover{background:var(--y);color:#111}
+#loading{padding:60px;text-align:center;color:var(--mut);font-family:var(--mono);letter-spacing:.15em}
+.crumb{font-size:13px;color:var(--mut);margin-bottom:8px}
+.tip{background:#fff;border:2px solid #111;border-left-width:8px;border-radius:0;padding:8px 12px}
+.tip b{background:var(--y);border:1.5px solid #111;padding:0 6px;margin-right:6px}
+/* ホーム：表紙 */
+.cover{position:relative;border-top:6px solid #111;padding-top:6px;margin-top:4px}
+.cmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font:400 12px/1.6 var(--mono);letter-spacing:.18em;border-bottom:1.5px solid #111;padding:4px 0 6px}
+.ctitle{font:900 clamp(56px,11vw,132px)/.9 var(--head);letter-spacing:-.05em;margin:22px 0 10px;padding-right:180px}
+.csub{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.csub b{font-size:24px;font-weight:900;letter-spacing:.3em}
+.csub span{font:400 13px/1.4 var(--mono);letter-spacing:.3em}
+.sticker{position:absolute;right:6px;top:44px;width:170px;height:170px;border-radius:50%;background:var(--y);border:3px solid #111;transform:rotate(-8deg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1;text-align:center}
+.sticker i{font-style:normal;font-size:17px}.sticker b{font:900 60px/1 var(--head);letter-spacing:-.04em;margin:2px 0}.sticker u{text-decoration:none;font-size:16px;transform:rotate(6deg)}
+.lead{font-size:15px;max-width:900px}
+.toc{border-top:3px solid #111;counter-reset:t}
+.toc a{display:grid;grid-template-columns:54px 1fr auto;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid #111;text-decoration:none}
+.toc a::before{counter-increment:t;content:counter(t,decimal-leading-zero);font:900 24px/1 var(--head);letter-spacing:-.03em}
+.toc a span{font-weight:800;font-size:16px}.toc a em{font:700 15px/1 var(--mono);font-style:normal}
+.toc a:hover span{text-decoration:underline}
+.note{font:400 12px/1.6 var(--mono);color:var(--mut);margin:6px 0 0}
+/* まとめ記事の節・目次・単語リンク */
+.art h3.sec{font-size:19px;margin:30px 0 8px;padding:4px 10px;border:0;border-left:8px solid var(--y);background:#111;color:#fff;scroll-margin-top:110px}
+.art h3.sec mark{background:var(--y);color:#111}
+.art h3.sec.tgt{outline:3px solid var(--y);outline-offset:2px}
+.stoc{border:2px solid #111;padding:8px 14px;margin:10px 0 4px}
+.stoc summary{font-weight:800}
+.stoc ol{columns:3 220px;column-gap:24px;margin:6px 0 0;padding-left:2.2em;font-size:14px}
+.stoc li{break-inside:avoid}.stoc a{text-decoration:none}.stoc a:hover{text-decoration:underline}
+a.wl{text-decoration:underline dotted 1.5px;text-underline-offset:3px;color:#111}
+a.wl:hover{background:var(--y);text-decoration-style:solid}
+.hs{display:flex;flex-wrap:wrap;gap:5px;grid-column:2;margin-top:4px;font-size:12px;align-items:center}
+.hs a{border:1.5px solid #111;padding:0 7px;text-decoration:none;font-weight:700;background:#fff}.hs a:hover{background:var(--y)}
+/* 第1段階：スイッチ・並べ方・Mod別の束・ティア・章立て */
+.sw{display:inline-flex;align-items:stretch;border:1.5px solid #111;background:#fff;color:#111;padding:0;cursor:pointer;font:inherit;font-size:13px;font-weight:700;line-height:1.6}
+.sw span{padding:3px 10px}.sw b{display:flex;align-items:center;font:700 12px/1 var(--mono);letter-spacing:.12em;padding:0 10px;border-left:1.5px solid #111;background:#111;color:#fff}
+.sw.on b{background:var(--y);color:#111}.sw:hover span{background:#fffbd1}
+.seg{display:inline-flex;border:1.5px solid #111}.seg button{border:0;border-left:1.5px solid #111;background:#fff;color:#111;font:inherit;font-size:13px;font-weight:700;padding:3px 12px;cursor:pointer;line-height:1.6}
+.seg button:first-child{border-left:0}.seg button.on{background:var(--y)}.seg button:hover{background:#fffbd1}.seg button.on:hover{background:var(--y)}
+.grp{border-bottom:1px solid #111;padding:4px 0 12px}
+.gh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:10px 0 2px}
+.gno{font:900 26px/1 var(--head);letter-spacing:-.03em;min-width:54px}
+.gname{font-weight:900;font-size:18px}.gname a{text-decoration:none}.gname a:hover{text-decoration:underline}.gname small{font-weight:400;font-size:13px;color:var(--mut)}
+.gcnt{font:700 13px/1 var(--mono);margin-left:auto}
+.grp .res{grid-template-columns:1fr;padding:8px 4px 8px 62px;border-bottom:1px dashed #999}.grp .res:last-child{border-bottom:0}
+.grp .res::before{content:none}.grp .res>*{grid-column:1}.grp .res .t{font-size:16px}
+.grp .gmore{margin:4px 0 0 62px}
+.tier{display:inline-block;font:900 11px/1.6 var(--mono);padding:0 6px;background:#111;color:#fff;border:1.5px solid #111;letter-spacing:.08em;vertical-align:middle;margin-left:4px}
+.tier.tS{background:var(--y);color:#111}.tier.tL{background:#fff;color:#111}
+.box>h1 .tier.tL{background:#fff}
+.mmeta{display:block;font:400 12px/1.6 var(--mono);color:var(--mut);margin-top:4px}
+.fin{width:100%;padding:8px 12px;border:2px solid #111;border-radius:0;background:#fff;color:#111;font:inherit;font-size:15px;margin:4px 0 8px}
+.fin:focus{outline:none;box-shadow:inset 0 -4px 0 var(--y)}
+.modh{margin-bottom:6px}
+.ctoc{display:flex;flex-wrap:wrap;border:2px solid #111;border-bottom-width:0;margin:6px 0 2px}
+.ctoc a{flex:1 1 auto;padding:6px 12px;border-bottom:2px solid #111;border-right:1.5px solid #111;text-decoration:none;font-weight:800;font-size:13px;white-space:nowrap}
+.ctoc a i{font:900 12px/1 var(--mono);font-style:normal;margin-right:6px}
+.chap{scroll-margin-top:110px;margin-bottom:6px}
+h2.ch{display:block;font-size:20px;padding:6px 14px}h2.ch em{font:900 20px/1 var(--head);margin-right:8px}
+.chap .lead{font-size:15.5px}
+.pts{margin:4px 0 10px;padding-left:1.3em}.pts li{margin:3px 0}
+.ibar .chips{margin:0 0 6px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:18px;border-top:3px solid #111;margin-top:4px}
+.it{display:block;padding:6px 2px;border-bottom:1px solid #111;text-decoration:none;font-size:14px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.it small{display:block;font:400 11px/1.5 var(--mono);color:var(--mut)}
+.cfgd{border:2px solid #111;padding:6px 12px;margin:6px 0}
+a.ext{font-weight:800;border:2px solid #111;background:var(--y);padding:4px 12px;text-decoration:none;display:inline-block}a.ext:hover{background:#111;color:var(--y)}
+.deps{margin-bottom:12px}.deps a{padding-left:40px}.deps a b{font-weight:800}
+h2.th{display:block;font-size:20px}h2.th em{font:900 20px/1 var(--head);margin-right:6px}
+.mcard .msh{font-size:13px;color:#555}.mcard>span.mmeta{margin-top:0;font-size:12px;color:var(--mut)}
+.grid.libs{columns:3 240px}.grid.libs .mcard{display:flex;justify-content:space-between;gap:8px;padding:6px 4px 6px 44px}.grid.libs .mcard::before{font-size:14px;top:9px}.grid.libs .mcard b{display:inline;font-size:14px}
+.tierd{margin:6px 0 4px}.tierd summary{cursor:pointer;font-weight:700;color:#111}
+/* 第2段階：検索候補・検索モードのタブ・名前ページ・特集ページ */
+.sbox{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:2px solid #111;border-top:0;max-height:min(70vh,540px);overflow:auto;box-shadow:6px 6px 0 #111}
+.sgh{font:700 10px/1 var(--mono);letter-spacing:.2em;padding:9px 12px 4px;border-top:1.5px solid #111}
+.sgh:first-child{border-top:0}
+.sgi{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 12px;text-decoration:none;font-weight:700;font-size:14px;line-height:1.45}
+.sgi span{overflow-wrap:anywhere}.sgi small{font:400 11px/1.45 var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%;flex-shrink:0}
+.sgi.act,.sgi:hover{background:var(--y)}.sgi mark{background:none;text-decoration:underline 2px;text-underline-offset:3px;padding:0}
+.sgall{background:#111;color:#fff}.sgall small{color:#ccc}.sgall.act,.sgall:hover{background:var(--y);color:#111}.sgall.act small,.sgall:hover small{color:#111}
+.stabs{display:flex;border:2px solid #111;margin:0 0 10px}
+.stabs a{flex:1;display:flex;justify-content:center;align-items:baseline;gap:8px;padding:8px 6px;text-decoration:none;font-weight:800;font-size:14px;border-left:2px solid #111}
+.stabs a:first-child{border-left:0}.stabs a.on{background:var(--y)}.stabs a b{font:900 18px/1 var(--head);letter-spacing:-.02em}
+.nlist{border-top:3px solid #111;counter-reset:n}
+.nlist a{display:grid;grid-template-columns:54px 1fr auto;column-gap:10px;padding:7px 4px;border-bottom:1px solid #111;text-decoration:none}
+.nlist a::before{counter-increment:n;content:counter(n,decimal-leading-zero);font:900 18px/1.3 var(--head);letter-spacing:-.03em;grid-row:1/3}
+.nlist a b{font-weight:800;overflow-wrap:anywhere}.nlist a .badge{margin:3px 0 0}.nlist a small{grid-column:2/4;font:400 12px/1.5 var(--mono);color:var(--mut)}
+.nlist a:hover{background:#fffbd1}
+details.names .nlist{margin-top:8px}
+.nen{font:700 14px/1.5 var(--mono);letter-spacing:.04em;margin:-6px 0 8px}
+.ntab{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:14px}
+.ntab th,.ntab td{border-bottom:1px solid #111;padding:6px 8px;text-align:left;vertical-align:top}
+.ntab th{font:700 11px/1.4 var(--mono);letter-spacing:.15em;border-bottom:3px solid #111}
+a.nl{text-decoration:underline dotted 1px;text-decoration-color:#6b6b6b;text-underline-offset:3px;color:#111}
+a.nl:hover{background:var(--y);text-decoration-color:#111}
+.feat{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;background:#111;color:#fff;padding:18px 22px;margin:6px 0 14px;border-left:12px solid var(--y)}
+.feat .fno{font:900 88px/.85 var(--head);color:var(--y);letter-spacing:-.05em}
+.feat .kick{color:#fff}.feat h1{margin:6px 0 4px;color:#fff;font-size:32px}.feat .fsub{font-weight:700}.feat .fsub em{font-style:normal;color:var(--y)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:32px;border-top:3px solid #111}
+.fgrid a{display:grid;grid-template-columns:50px 1fr;column-gap:10px;padding:9px 4px 9px 0;border-bottom:1px solid #111;text-decoration:none}
+.fgrid a i{font:900 26px/1 var(--head);font-style:normal;letter-spacing:-.03em;grid-row:1/4;padding-top:2px}
+.fgrid a b{font-weight:800;line-height:1.45}.fgrid a small{font:400 12px/1.5 var(--mono);color:var(--mut)}.fgrid a span{font-size:13px;color:#555;line-height:1.6}
+.fgrid a:hover{background:#fffbd1}.fgrid a:hover b{text-decoration:underline}
+.fnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:3px solid #111;padding-top:10px;margin-top:26px}
+.fnav a{font-weight:800;text-decoration:none}.fnav a:hover{text-decoration:underline}
+@media (max-width:700px){
+ .cg{grid-template-columns:1fr}
+ .nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border:0;border-top:3px solid #111;flex-wrap:nowrap}
+ .nav a{flex:1;text-align:center;padding:12px 2px;font-size:12px;border-left:1px solid #111}
+ main{padding-bottom:110px}
+ h1{font-size:24px}.ixh h1{font-size:34px}
+ .ctitle{padding-right:0;margin-top:14px}
+ .sticker{width:112px;height:112px;top:auto;bottom:-6px;right:0;position:absolute}
+ .sticker b{font-size:38px}.sticker i,.sticker u{font-size:12px}
+ .cover{padding-bottom:4px}.csub{padding-right:120px}.csub b{font-size:18px;letter-spacing:.2em}
+ .res{grid-template-columns:44px 1fr}.res::before{font-size:20px}
+ .gno{min-width:36px;font-size:20px}.grp .res{padding-left:0}.grp .gmore{margin-left:0}
+ .ctoc a{flex:1 1 45%}
+ .stabs a{flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 2px}.stabs a b{font-size:16px}
+ .nlist a{grid-template-columns:38px 1fr auto}.nlist a::before{font-size:15px}
+ .feat{grid-template-columns:1fr;gap:6px;padding:14px 16px}.feat .fno{font-size:52px}.feat h1{font-size:22px}
+ .sug{max-height:60vh}.sgi small{max-width:42%}
+ .ntab{font-size:13px}.ntab th,.ntab td{padding:5px 4px}
+}
+</style>
+</head><body>
+<header class="top"><div class="bar">
+<a class="logo" href="#/">MOD INDEX<small>MINECRAFT_TROJAN</small></a>
+<div class="sbox"><input id="q" type="search" placeholder="何でも検索（例：魔法 始め方／マナ 共有／ME チャンネル）" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><button class="sbtn" id="qbtn" type="button">検索</button><div id="sug" class="sug" role="listbox" aria-label="検索候補" hidden></div></div>
+<nav class="nav"><a href="#/" data-nav="home">ホーム</a><a href="#/list/0" data-nav="faq">よくある質問</a><a href="#/mods" data-nav="mods">Mod一覧</a><a href="#/list/7" data-nav="glo">用語集</a><a href="#/guide" data-nav="guide">解説・改善点</a></nav>
+</div></header>
+<main id="app"><div id="loading">データを読み込んでいます…</div></main>
+<script>
+const WIKI={A:[],add(a){for(const x of a)this.A.push(x)},meta(m){this.M=m},dict(d){this.D=d},names(n){this.N=n},links(l){this.L=l}};
+</script>
+<script src="data/meta.js"></script>
+<script src="data/dict.js"></script>
+<script src="data/names.js"></script>
+<script src="data/links.js"></script>
+<script src="data/a00.js"></script>
+<script src="data/a01.js"></script>
+<script src="data/a02.js"></script>
+<script src="data/a03.js"></script>
+<script src="data/a04.js"></script>
+<script>
+(function(){
+const M=WIKI.M,A=WIKI.A,D=WIKI.D,N=WIKI.N,SRC=M.src,PRI=M.srcPri;
+const byId=new Map();const byMod={};
+const REV={};for(const [ja,ens] of Object.entries(D))for(const en of ens){(REV[en]=REV[en]||[]).push(ja)}
+const modName=k=>M.mods[k]?M.mods[k].n:'';
+for(const a of A){byId.set(a[0],a);a.h=(a[3]+' '+a[4]+' '+modName(a[1])+' '+a[8]+' '+a[5]).toLowerCase();a.tl=a[3].toLowerCase();a.st=a[9]?a[9].join('\n').toLowerCase():'';(byMod[a[1]]=byMod[a[1]]||[]).push(a)}
+// 16. 影響度ティア（表示側で自動判定。data は読むだけ）
+//  点数＝中身の数(400+:3 / 100+:2 / 20+:1)＋レシピ数(1000+:3 / 200+:2 / 30+:1)＋被依存Mod数(5+:3 / 2+:2 / 1:1)＋カテゴリ(魔法・技術・装備・モブ・システム:1)
+//  ライブラリ＝カテゴリ「ライブラリ（前提Mod）」。それ以外は 7点以上:S / 4点以上:A / それ未満:B
+const TIER={},TSC={},CCNT={},TL={S:'S — 中心のMod',A:'A — 主要Mod',B:'B — その他のMod',L:'ライブラリ（前提Mod）'};
+for(const k in M.mods){const m=M.mods[k];const c=Object.values(m.content||{}).reduce((s,x)=>s+x.length,0),r=m.rec||0,u=(m.ub||[]).length;
+ const s=(c>=400?3:c>=100?2:c>=20?1:0)+(r>=1000?3:r>=200?2:r>=30?1:0)+(u>=5?3:u>=2?2:u>=1?1:0)+(/^(mg|tc|eq|mb|sy)$/.test(m.cat)?1:0);
+ CCNT[k]=c;TSC[k]=s;TIER[k]=m.cat==='lb'?'L':s>=7?'S':s>=4?'A':'B'}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const app=document.getElementById('app'),qi=document.getElementById('q');
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function variants(term){const v=new Set([term]);(D[term]||[]).forEach(x=>v.add(x));(REV[term]||[]).slice(0,6).forEach(x=>v.add(x));return [...v].filter(x=>x.length>=1)}
+function parse(q){return q.toLowerCase().split(/[\s　]+/).filter(Boolean).map(t=>({t,v:variants(t)}))}
+function hlRe(terms){const all=terms.flatMap(x=>x.v).filter(x=>x.length>=2||/[^\x00-\x7f]/.test(x)).sort((a,b)=>b.length-a.length);return all.length?new RegExp('('+all.map(reEsc).join('|')+')','gi'):null}
+function hl(s,re){s=esc(s);return re?s.replace(re,'<mark>$1</mark>'):s}
+function search(q,src,mod){
+ const terms=parse(q);if(!terms.length)return {terms,res:[]};
+ const ql=q.toLowerCase().trim().replace(/[\s　]+/g,' '),qj=ql.replace(/ /g,'');
+ const res=[];
+ for(const a of A){
+  if(src!==''&&a[2]!=src)continue;if(mod&&a[1]!==mod)continue;
+  let sc=PRI[a[2]]+(a[6]?4:0),ok=true,allTitle=true;
+  for(const tm of terms){let hit=false,th=false;for(const v of tm.v){if(a.tl.includes(v)||(a.st&&a.st.includes(v))){th=true;hit=true;break}if(a.h.includes(v))hit=true}
+   if(!hit){ok=false;break} if(th)sc+=14;else allTitle=false}
+  if(!ok)continue;if(allTitle)sc+=20;
+  sc+=extraScore(a,terms,ql,qj);
+  a._sc=sc;res.push([sc,a]);
+ }
+ res.sort((x,y)=>y[0]-x[0]);return {terms,res:res.map(r=>r[1])};
+}
+// 11. スコア改善（表示側のみ）：完全一致・タイトル前方一致・本文の出現回数・語どうしの近さ・Mod名一致
+function titleCores(a){if(a._tc)return a._tc;const t=a.tl,s=new Set([t]);const c=t.replace(/^.*：/,'');s.add(c);s.add(t.replace(/（[^）]*）\s*$/,''));s.add(c.replace(/（[^）]*）\s*$/,''));
+ const p=t.match(/（([^）]*)）\s*$/);if(p)s.add(p[1]);return a._tc=[...s].map(x=>x.trim()).filter(Boolean)}
+// 3文字以下の英数字（me, ae2 など）は単語の途中に当たらないよう、前後が英数字でないものだけ数える
+const AW=/[a-z0-9]/;
+function okAt(h,p,v){return !(v.length<=3&&/^[a-z0-9]+$/.test(v))||(!AW.test(h[p-1]||'')&&!AW.test(h[p+v.length]||''))}
+function countOcc(h,v,max){let n=0,p=0;while(n<max&&(p=h.indexOf(v,p))>=0){if(okAt(h,p,v))n++;p+=v.length}return n}
+function posList(h,vs,max){const ps=[];for(const v of vs){let p=0,n=0;while(n<max&&(p=h.indexOf(v,p))>=0){if(okAt(h,p,v)){ps.push(p);n++}p+=v.length}}return ps.sort((x,y)=>x-y)}
+function extraScore(a,terms,ql,qj){
+ let s=0;const cores=titleCores(a);
+ const exact=cores.some(c=>c===ql||c===qj||(terms.length===1&&terms[0].v.includes(c)));
+ if(exact)s+=60;
+ else if(cores.some(c=>c.startsWith(qj)||c.startsWith(ql)||(terms.length===1&&terms[0].v.some(v=>v.length>=2&&c.startsWith(v)))))s+=25;
+ else if(terms.length>1&&cores.some(c=>terms[0].v.some(v=>v.length>=2&&c.startsWith(v))))s+=6;
+ for(const tm of terms){let n=0;for(const v of tm.v){n+=countOcc(a.h,v,30);if(n>=30)break}s+=Math.min(10,Math.round(3*Math.log2(1+n)))}
+ if(terms.length>1){
+  if(qj.length>=2&&a.h.includes(qj))s+=12;
+  else{let best=1e9;for(let i=0;i+1<terms.length;i++){const P=posList(a.h,terms[i].v,40),Q=posList(a.h,terms[i+1].v,40);let x=0,y=0;while(x<P.length&&y<Q.length){const d=Math.abs(P[x]-Q[y]);if(d<best)best=d;P[x]<Q[y]?x++:y++}}
+   s+=best<=10?10:best<=40?6:best<=150?3:0}
+ }
+ const mn=a[1]&&M.mods[a[1]]?M.mods[a[1]].n.toLowerCase():'';
+ if(mn&&terms.some(tm=>tm.v.some(v=>v===mn||v===a[1])))s+=12;
+ return s}
+function snippet(a,terms,re){
+ const b=a[5];const lb=b.toLowerCase();let pos=-1;
+ for(const tm of terms)for(const v of tm.v){const p=lb.indexOf(v);if(p>=0&&(pos<0||p<pos))pos=p}
+ let s=pos<0?b.slice(0,160):b.slice(Math.max(0,pos-50),pos+150);
+ s=s.replace(/◈ /g,'').replace(/\n+/g,' ／ ');return (pos>60?'…':'')+hl(s,re)+'…'
+}
+function srcBadge(a){return `<span class="badge src${a[2]}">${esc(SRC[a[2]])}</span>`+(a[6]?'':'<span class="badge en">英語</span>')}
+function modLink(k){return k&&M.mods[k]?`<a href="#/m/${encodeURIComponent(k)}" onclick="event.stopPropagation()">${esc(M.mods[k].n)}</a>`:''}
+function secParts(a){return a._p||(a._p=a[5].split(/(?:^|\n)◈ /).slice(1).map(x=>x.toLowerCase()))}
+function secHits(a,terms){if(!a[9]||!terms.length)return [];const P=secParts(a),t1=[],t2=[];
+ P.forEach((p,i)=>{const tt=a[9][i].toLowerCase();let all=true,inT=true;for(const tm of terms){if(tm.v.some(v=>tt.includes(v)))continue;inT=false;if(!tm.v.some(v=>p.includes(v))){all=false;break}}if(all)(inT?t1:t2).push(i)});
+ return [...t1,...t2]}
+function resItem(a,terms,re,inGrp){const sh=secHits(a,terms),sq=cur.q?'&q='+encodeURIComponent(cur.q):'';return `<div class="res" data-id="${a[0]}"><div class="t">${hl(a[3],re)}</div><div class="small">${srcBadge(a)}${inGrp?'':modLink(a[1])}${a[4]&&a[2]!==6?' <span class="mut">／ '+esc(a[4].slice(0,60))+'</span>':''}</div><div class="sn">${snippet(a,terms,re)}</div>${sh.length?`<div class="hs"><span class="mut">該当する節：</span>${sh.slice(0,6).map(i=>`<a href="#/a/${a[0]}?sec=${i}${sq}" onclick="event.stopPropagation()">${hl(a[9][i],re)}</a>`).join('')}${sh.length>6?`<span class="mut">ほか${sh.length-6}節</span>`:''}</div>`:''}</div>`}
+function bindRes(){app.querySelectorAll('.res').forEach(e=>e.onclick=()=>{location.hash='#/a/'+e.dataset.id+(cur.q?'?q='+encodeURIComponent(cur.q):'')})}
+let cur={q:''};
+const CFG=SRC.indexOf('設定ファイル');
+// 9. 設定ファイルの記事は「すべて」での検索から既定で外す。「設定も含める」スイッチで出す（選択はブラウザに記憶）
+let incCfg=false;try{incCfg=localStorage.getItem('wiki.incCfg')==='1'}catch(e){}
+// 10. 検索結果の並べ方：Mod別に束ねる（既定）／関連度順
+let view='mod';try{view=localStorage.getItem('wiki.view')==='flat'?'flat':'mod'}catch(e){}
+const pad2=n=>String(n).padStart(2,'0');
+function tierTag(k){const t=TIER[k];return t?`<span class="tier t${t}" title="${esc(TL[t])}">${t==='L'?'LIB':t}</span>`:''}
+function catTag(k){const m=M.mods[k];return m&&M.cats[m.cat]?`<span class="cat">${esc(M.cats[m.cat][0])}</span>`:''}
+function groupRes(res){const g=new Map();for(const a of res){const k=a[1]||'';let x=g.get(k);if(!x){x={k,arr:[],best:a._sc||0};g.set(k,x)}x.arr.push(a)}
+ return [...g.values()].map(x=>(x.sc=x.best+3*Math.log2(x.arr.length),x)).sort((x,y)=>y.sc-x.sc)}
+// ===== 第2段階 =====
+// 13. 絞り込み：カテゴリ（URL の cat）・日本語のみ（スイッチ。選択はブラウザに記憶）
+let jaOnly=false;try{jaOnly=localStorage.getItem('wiki.jaOnly')==='1'}catch(e){}
+const catOf=a=>a[1]&&M.mods[a[1]]?M.mods[a[1]].cat:'';
+// 検索ページの URL（src・mod の順は第1段階と同じ。t＝検索モード、cat＝カテゴリ、nt＝名前の種類）
+function shash(q,o){const p=new URLSearchParams();for(const k of ['src','mod','cat','t','nt'])if(o[k]!=null&&o[k]!=='')p.set(k,o[k]);const s=p.toString();return '#/s/'+encodeURIComponent(q)+(s?'?'+s:'')}
+function go(q,src,mod,o){o=o||{};location.hash=shash(q,{src,mod,cat:o.cat,t:o.t,nt:o.nt})}
+// 2. 名前の索引：names＋Mod の content にだけある名前。初回に使うときに作る（起動時には作らない）
+let NX=null;
+function names(){
+ if(NX)return NX;const t0=performance.now();const L=[],by=new Map(),seen=new Set();
+ const add=(ja,en,ty,mod)=>{const k=ja||en;if(!k)return;const e={k,ja,en,ty,mod,l:(ja+'\n'+en).toLowerCase()};L.push(e);seen.add(mod+'\t'+k);
+  for(const key of new Set([k.toLowerCase(),en.toLowerCase()]))if(key){let r=by.get(key);if(!r)by.set(key,r=[]);r.push(e)}};
+ for(const x of N)add(x[0]||'',x[1]||'',x[2],x[3]);
+ for(const k in M.mods)for(const [g,arr] of Object.entries(M.mods[k].content||{}))for(const ja of arr)if(!seen.has(k+'\t'+ja))add(ja,'',CT[g]||CL[g]||g,k);
+ NX={L,by,ms:+(performance.now()-t0).toFixed(1)};return NX}
+function searchNames(terms,ql,ja){
+ const out=[];if(!terms.length)return out;
+ for(const e of names().L){if(ja&&!e.ja)continue;if(!terms.every(tm=>tm.v.some(v=>e.l.includes(v))))continue;
+  const jl=e.ja.toLowerCase(),el=e.en.toLowerCase(),v0=terms[0].v;
+  let s=(jl===ql||el===ql||(terms.length===1&&v0.some(v=>v===jl||v===el)))?100:(jl.startsWith(ql)||el.startsWith(ql)||v0.some(v=>v.length>=2&&(jl.startsWith(v)||el.startsWith(v))))?50:10;
+  out.push([s,e])}
+ out.sort((x,y)=>y[0]-x[0]||x[1].k.length-y[1].k.length);return out.map(x=>x[1])}
+const MH={};
+function searchMods(terms,ql){
+ const out=[];if(!terms.length)return out;
+ for(const k in M.mods){const m=M.mods[k],nl=m.n.toLowerCase();
+  const h=MH[k]||(MH[k]=(nl+'\n'+k+'\n'+m.ids.join(' ')+'\n'+(M.cats[m.cat]||[''])[0]+'\n'+m.sh+'\n'+(m.o||'')+'\n'+(m.p||'')).toLowerCase());
+  if(!terms.every(tm=>tm.v.some(v=>h.includes(v))))continue;
+  const s=(nl===ql||k===ql)?100:(nl.startsWith(ql)||k.startsWith(ql))?60:terms.every(tm=>tm.v.some(v=>nl.includes(v)||k.includes(v)))?40:5;
+  out.push([s+(TSC[k]||0),k])}
+ return out.sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
+const nhref=k=>'#/n/'+encodeURIComponent(k);
+function nameRow(e,re){return `<a href="${nhref(e.k)}"><b>${hl(e.k,re)}</b><span class="badge">${esc(e.ty)}</span><small>${e.ja&&e.en?hl(e.en,re)+' · ':''}${esc(modName(e.mod)||e.mod)}</small></a>`}
+function modCard(k){const m=M.mods[k],w=why(k);return `<div class="mcard" data-k="${esc(k)}"><b>${esc(m.n)}</b>${catTag(k)} ${tierTag(k)} <span class="msh">${esc(m.sh.slice(0,60))}</span>${w?`<span class="mmeta">${w}</span>`:''}</div>`}
+function catSel(cat,cc){return `<select id="catsel" aria-label="カテゴリで絞り込む"><option value="">カテゴリで絞り込む</option>${Object.entries(M.cats).map(([c,v])=>`<option value="${c}" ${cat===c?'selected':''}>${esc(v[0])}（${(cc[c]||0).toLocaleString()}）</option>`).join('')}</select>`}
+function jaSw(){return `<button class="sw ${jaOnly?'on':''}" id="jaonly" type="button" role="switch" aria-checked="${jaOnly}" title="英語のままの記事・英語名しかない名前を外します"><span>日本語のみ</span><b>${jaOnly?'ON':'OFF'}</b></button>`}
+// 12. 検索モード：記事／名前（アイテム等）／Mod のタブ。件数をタブに出し、既定は「記事」
+function pageSearch(q,src,mod,o){
+ o=o||{};const cat=o.cat&&M.cats[o.cat]?o.cat:'',tab=o.t==='n'||o.t==='m'?o.t:'a',nt=o.nt||'';
+ cur.q=q;qi.value=q;closeSug();
+ const t0=performance.now();const all=search(q,'','');const terms=all.terms;const re=hlRe(terms);
+ const ql=q.toLowerCase().trim().replace(/[\s　]+/g,' ');
+ const sn=src===''?-1:+src;
+ // 記事：日本語のみ → カテゴリ → 出典 → 設定トグル → Mod の順にかける（何も選ばなければ第1段階と同じ結果）
+ const r0=jaOnly?all.res.filter(a=>a[6]):all.res;
+ const acc={};r0.forEach(a=>{if((sn<0||a[2]===sn)&&!(sn<0&&!incCfg&&a[2]===CFG)){const c=catOf(a);if(c)acc[c]=(acc[c]||0)+1}});
+ const r1=cat?r0.filter(a=>catOf(a)===cat):r0;
+ const cnt={};r1.forEach(a=>cnt[a[2]]=(cnt[a[2]]||0)+1);
+ let res=r1.filter(a=>sn<0||a[2]===sn);
+ let hidN=0;if(sn<0&&!incCfg){const n0=res.length;res=res.filter(a=>a[2]!==CFG);hidN=n0-res.length}
+ const pool=res;if(mod)res=res.filter(a=>a[1]===mod);
+ // 名前・Mod
+ const nm0=searchNames(terms,ql,jaOnly),ncc={};nm0.forEach(e=>{const m=M.mods[e.mod];if(m)ncc[m.cat]=(ncc[m.cat]||0)+1});
+ const nmAll=cat?nm0.filter(e=>M.mods[e.mod]&&M.mods[e.mod].cat===cat):nm0;
+ const md0=searchMods(terms,ql),mcc={};md0.forEach(k=>mcc[M.mods[k].cat]=(mcc[M.mods[k].cat]||0)+1);
+ const mdAll=cat?md0.filter(k=>M.mods[k].cat===cat):md0;
+ const tabs=`<nav class="stabs" aria-label="検索モード">${[['a','記事',pool.length],['n','名前（アイテム等）',nmAll.length],['m','Mod',mdAll.length]].map(([k,l,c])=>`<a href="${shash(q,{cat,t:k==='a'?'':k})}" data-tab="${k}" class="${tab===k?'on':''}">${l}<b>${c.toLocaleString()}</b></a>`).join('')}</nav>`;
+ const bindCommon=(ex)=>{
+  const cs=document.getElementById('catsel');if(cs)cs.onchange=e=>{location.hash=shash(q,Object.assign({cat:e.target.value,t:tab==='a'?'':tab},ex||{}))};
+  const js=document.getElementById('jaonly');if(js)js.onclick=()=>{jaOnly=!jaOnly;try{localStorage.setItem('wiki.jaOnly',jaOnly?'1':'0')}catch(e){}pageSearch(q,src,mod,o)}};
+ if(tab==='n'){
+  const tc={};nmAll.forEach(e=>tc[e.ty]=(tc[e.ty]||0)+1);const sel=nt&&tc[nt]?nmAll.filter(e=>e.ty===nt):nmAll;
+  let h=`<div class="ixh"><h1>NAME<br>INDEX</h1><div class="q">「<b>${esc(q)}</b>」の名前 — ${sel.length.toLocaleString()}件</div></div>${tabs}
+  <div class="filters"><span class="mut small">${sel.length} 件（${Math.round(performance.now()-t0)}ms）</span><span class="chips"><a class="chip ${!nt||!tc[nt]?'on':''}" href="${shash(q,{cat,t:'n'})}">すべて <small>${nmAll.length}</small></a>${Object.entries(tc).sort((x,y)=>y[1]-x[1]).map(([t,c])=>`<a class="chip ${nt===t?'on':''}" href="${shash(q,{cat,t:'n',nt:t})}">${esc(t)} <small>${c}</small></a>`).join('')}</span>${catSel(cat,ncc)}</div>
+  <div class="filters">${jaSw()}<span class="mut small">アイテム・ブロック・モブ・呪文などの名前（日本語名・英語名）から探します。押すと名前ページ（どのModの何か・その名前が出てくる記事）を開きます。</span></div>`;
+  if(!sel.length)h+=`<div class="box">当てはまる名前はありません。${terms.length?`「記事」タブで本文から探せます。`:''}</div>`;
+  const LIM=100;h+=`<div class="nlist" id="nl">${sel.slice(0,LIM).map(e=>nameRow(e,re)).join('')}</div>`;if(sel.length>LIM)h+=`<button class="chip more" id="more">さらに表示（残り ${sel.length-LIM} 件）</button>`;
+  app.innerHTML=h;bindCommon({nt});let shown=LIM;const mb=document.getElementById('more');
+  if(mb)mb.onclick=()=>{document.getElementById('nl').insertAdjacentHTML('beforeend',sel.slice(shown,shown+LIM).map(e=>nameRow(e,re)).join(''));shown+=LIM;if(shown>=sel.length)mb.remove();else mb.textContent=`さらに表示（残り ${sel.length-shown} 件）`};
+  return}
+ if(tab==='m'){
+  let h=`<div class="ixh"><h1>MOD<br>INDEX</h1><div class="q">「<b>${esc(q)}</b>」のMod — ${mdAll.length.toLocaleString()}件</div></div>${tabs}
+  <div class="filters"><span class="mut small">${mdAll.length} 件（${Math.round(performance.now()-t0)}ms）</span>${catSel(cat,mcc)}<span class="mut small">Mod名・ID・紹介文・このパックでの使われ方から探します。</span></div>`;
+  h+=mdAll.length?`<div class="grid">${mdAll.map(modCard).join('')}</div>`:`<div class="box">当てはまるModはありません。</div>`;
+  app.innerHTML=h;bindCommon();app.querySelectorAll('.mcard').forEach(e=>e.onclick=()=>location.hash='#/m/'+encodeURIComponent(e.dataset.k));return}
+ // ここから「記事」タブ（第1段階の表示を維持）
+ const grpAll=groupRes(pool);const mods=grpAll.map(g=>g.k).filter(Boolean).slice(0,80);if(mod&&!mods.includes(mod)&&M.mods[mod])mods.unshift(mod);
+ const grouped=view==='mod'&&!mod&&res.length>0;
+ let h=`<div class="ixh"><h1>SEARCH<br>INDEX</h1><div class="q">「<b>${esc(q)}</b>」の索引 — 記事 ${res.length.toLocaleString()}件${grouped?` / ${grpAll.length} Mod`:''}</div></div>${tabs}<div class="filters"><span class="mut small">${res.length} 件（${Math.round(performance.now()-t0)}ms）</span>
+ <span class="chips"><button class="chip ${src===''?'on':''}" data-src="">すべて</button>${SRC.map((s,i)=>cnt[i]?`<button class="chip ${sn===i?'on':''}" data-src="${i}">${esc(s)} <small>${cnt[i]}</small></button>`:'').join('')}</span>
+ <select id="modsel"><option value="">Modで絞り込む</option>${mods.map(k=>`<option value="${esc(k)}" ${mod===k?'selected':''}>${esc(modName(k))}</option>`).join('')}</select>${catSel(cat,acc)}</div>
+ <div class="filters"><button class="sw ${incCfg?'on':''}" id="inccfg" type="button" role="switch" aria-checked="${incCfg}" title="「すべて」で検索したとき、設定ファイルの記事も結果に入れます"><span>設定も含める</span><b>${incCfg?'ON':'OFF'}</b></button>${jaSw()}
+ ${mod?'':`<span class="seg" role="group" aria-label="並べ方"><button type="button" data-view="mod" class="${view==='mod'?'on':''}">Mod別</button><button type="button" data-view="flat" class="${view==='flat'?'on':''}">関連度順</button></span>`}</div>`;
+ if(hidN)h+=`<div class="mut small">設定ファイルの ${hidN.toLocaleString()} 件は外しています（「設定も含める」を ON にするか、「設定ファイル」を押すと表示）</div>`;
+ if(cat)h+=`<div class="mut small">カテゴリ「${esc(M.cats[cat][0])}」のModの記事だけを表示しています（Mod指定のない記事は外れます）</div>`;
+ if(terms.some(t=>t.v.length>1))h+=`<div class="mut small">検索に含めた言い換え：${terms.filter(t=>t.v.length>1).map(t=>esc(t.t)+' → '+t.v.slice(1,6).map(esc).join(', ')).join('　')}</div>`;
+ if(nmAll.length&&src===''&&!mod)h+=`<details class="box names"><summary><b>名前が一致したもの（${nmAll.length.toLocaleString()}件）</b> <span class="mut small">— どのModのアイテム・モブかが分かります。押すと名前ページへ</span></summary><div class="nlist">${nmAll.slice(0,12).map(e=>nameRow(e,re)).join('')}</div>${nmAll.length>12?`<p><a class="chip" href="${shash(q,{cat,t:'n'})}">「名前」タブで全 ${nmAll.length.toLocaleString()} 件を見る</a></p>`:''}</details>`;
+ if(!res.length&&hidN)h+=`<div class="box">設定ファイル以外では見つかりませんでした。設定ファイルには ${hidN.toLocaleString()} 件あります。<button class="chip" id="showcfg" type="button">設定ファイルも表示する</button></div>`;
+ else if(!res.length)h+=`<div class="box">見つかりませんでした。言葉を短くする・ひらがなとカタカナを変える・英語名で試す、などをしてみてください。${nmAll.length||mdAll.length?'上の「名前」「Mod」タブに当てはまるものがあります。':''}${cat||jaOnly?'カテゴリや「日本語のみ」の絞り込みを外すと見つかるかもしれません。':''}</div>`;
+ const GS=12,G1=3,G2=30;
+ const grpHtml=(g,i)=>`<section class="grp" data-g="${i}"><div class="gh"><span class="gno">${pad2(i+1)}</span><span class="gname">${g.k&&M.mods[g.k]?`<a href="#/m/${encodeURIComponent(g.k)}">${esc(modName(g.k))}</a>`:'Mod指定なし<small>（パック全体の解説・FAQ・共通の設定など）</small>'}</span>${g.k?catTag(g.k)+tierTag(g.k):''}<span class="gcnt">${g.arr.length}件</span></div><div class="gl">${g.arr.slice(0,G1).map(a=>resItem(a,terms,re,1)).join('')}</div>${g.arr.length>G1?`<button class="chip gmore" type="button" data-g="${i}">このModの残り ${g.arr.length-G1} 件を表示</button>`:''}</section>`;
+ if(grouped){h+=`<div id="rl" class="grouped">${grpAll.slice(0,GS).map(grpHtml).join('')}</div>`;if(grpAll.length>GS)h+=`<button class="chip more" id="more">さらに表示（残り ${grpAll.length-GS} Mod）</button>`}
+ else{h+=`<div id="rl">${res.slice(0,60).map(a=>resItem(a,terms,re)).join('')}</div>`;if(res.length>60)h+=`<button class="chip more" id="more">さらに表示（残り ${res.length-60} 件）</button>`}
+ app.innerHTML=h;bindRes();bindCommon({src});
+ const rl=document.getElementById('rl');
+ const bindG=()=>rl.querySelectorAll('.gmore').forEach(b=>b.onclick=()=>{const g=grpAll[+b.dataset.g],box=b.previousElementSibling,n=box.children.length;
+  if(n<G2||!g.k){box.insertAdjacentHTML('beforeend',g.arr.slice(n,n<G2?G2:n+G2).map(a=>resItem(a,terms,re,1)).join(''));bindRes();const left=g.arr.length-box.children.length;
+   if(left<=0)b.remove();else b.textContent=g.k?`このModだけで絞り込む（全 ${g.arr.length} 件）`:`残り ${left} 件を表示`}
+  else go(q,src,g.k,{cat})});
+ if(grouped)bindG();
+ let shown=grouped?GS:60;const mb=document.getElementById('more');
+ if(mb)mb.onclick=()=>{if(grouped){rl.insertAdjacentHTML('beforeend',grpAll.slice(shown,shown+GS).map((g,j)=>grpHtml(g,shown+j)).join(''));shown+=GS;bindRes();bindG();if(shown>=grpAll.length)mb.remove();else mb.textContent=`さらに表示（残り ${grpAll.length-shown} Mod）`;return}
+  rl.insertAdjacentHTML('beforeend',res.slice(shown,shown+60).map(a=>resItem(a,terms,re)).join(''));shown+=60;bindRes();if(shown>=res.length)mb.remove();else mb.textContent=`さらに表示（残り ${res.length-shown} 件）`};
+ app.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>go(q,b.dataset.src,mod,{cat}));
+ app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;try{localStorage.setItem('wiki.view',view)}catch(e){}pageSearch(q,src,mod,o)});
+ document.getElementById('modsel').onchange=e=>go(q,src,e.target.value,{cat});
+ const setCfg=v=>{incCfg=v;try{localStorage.setItem('wiki.incCfg',v?'1':'0')}catch(e){}pageSearch(q,src,mod,o)};
+ document.getElementById('inccfg').onclick=()=>setCfg(!incCfg);
+ const sc=document.getElementById('showcfg');if(sc)sc.onclick=()=>setCfg(true);
+}
+// Wikipedia 風リンク：用語→記事（節）。先頭2文字で引く
+const LI={};(WIKI.L||[]).forEach(([t,g])=>{const k=t.slice(0,2).toLowerCase();(LI[k]=LI[k]||[]).push([t.toLowerCase(),g,/^[\x00-\x7f]+$/.test(t)])});
+for(const k in LI)LI[k].sort((x,y)=>y[0].length-x[0].length);
+const isW=c=>/[A-Za-z0-9_]/.test(c||'');
+function lhref(g){if(g[0]==='m')return '#/m/'+encodeURIComponent(g.slice(1));const [i,s]=g.slice(1).split('.');return '#/a/'+i+(s!=null?'?sec='+s:'')}
+// 2. 本文中の名前リンク（names → 名前ページ）。links.js の用語と同じ語は対象外（links.js を優先）。
+//  その記事のModの名前は2文字（英字は3文字）以上、ほかのModの名前は4文字（英字は6文字）以上だけ。1記事で同じ名前は1回、最大60個
+const LT=new Set((WIKI.L||[]).map(x=>x[0].toLowerCase()));let NLI=null;
+function nameLinkIdx(){if(NLI)return NLI;NLI={};const seen=new Map();
+ for(const e of names().L)for(const s of [e.ja,e.en]){if(!s)continue;const l=s.toLowerCase();if(l.length<2||LT.has(l))continue;
+  let r=seen.get(l);if(!r){r=[l,s,new Set(),/^[\x00-\x7f]+$/.test(l)];seen.set(l,r);const k=l.slice(0,2);(NLI[k]=NLI[k]||[]).push(r)}r[2].add(e.mod)}
+ for(const k in NLI)NLI[k].sort((x,y)=>y[0].length-x[0].length);return NLI}
+function linkify(s,re,ctx){
+ if(!ctx)return hl(s,re);
+ const ls=s.toLowerCase();let out='',last=0;
+ for(let i=0;i<s.length-1;i++){const k2=ls.substr(i,2),c=LI[k2];let done=false;
+  if(c)for(const [t,g,asc] of c){if(ls.startsWith(t,i)&&!ctx.used.has(g)&&!ctx.self(g)&&(!asc||(!isW(s[i-1])&&!isW(s[i+t.length])))){
+   ctx.used.add(g);out+=hl(s.slice(last,i),re)+`<a class="wl" href="${lhref(g)}" title="記事へ移動">${hl(s.substr(i,t.length),re)}</a>`;i+=t.length-1;last=i+1;done=true;break}}
+  if(done||!ctx.nl||ctx.nn>=60)continue;const nc=ctx.nl[k2];if(!nc)continue;
+  for(const [t,key,mods,asc] of nc){const L=t.length;if(!ls.startsWith(t,i)||ctx.nused.has(t)||t===ctx.tl)continue;
+   if(!(mods.has(ctx.mod)?L>=(asc?3:2):L>=(asc?6:4)))continue;if(asc&&(isW(s[i-1])||isW(s[i+L])))continue;
+   ctx.nused.add(t);ctx.nn++;out+=hl(s.slice(last,i),re)+`<a class="nl" href="${nhref(key)}" title="名前ページへ（どのModの何か）">${hl(s.substr(i,L),re)}</a>`;i+=L-1;last=i+1;break}}
+ return out+hl(s.slice(last),re)}
+function fmtBody(a,re){
+ if(a[7])return `<pre>${hl(a[5],re)}</pre>`;
+ const LINK=a[2]!==CFG&&WIKI.L;let sn=-1;
+ const ctx=LINK?{used:new Set(),self:g=>(g[0]==='m'&&g.slice(1)===a[1])||g==='a'+a[0]||g==='a'+a[0]+'.'+sn,nl:nameLinkIdx(),nused:new Set(),nn:0,mod:a[1],tl:a.tl}:null;
+ const out=[];let ul=[];const fl=()=>{if(ul.length){out.push('<ul>'+ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>');ul=[]}};
+ for(const line of a[5].split('\n')){
+  const l=line.trim();
+  if(/^◈ /.test(l)){fl();sn++;if(ctx)ctx.used=new Set();out.push(`<h3 class="sec" id="sec${sn}">${hl(l.slice(2),re)}</h3>`)}
+  else if(/^■/.test(l)){fl();out.push('<h3>'+hl(l.replace(/^■\s*/,''),re)+'</h3>')}
+  else if(/^▼/.test(l)){fl();out.push('<h4>'+hl(l.replace(/^▼\s*/,''),re)+'</h4>')}
+  else if(/^[・•\-]\s*/.test(l)&&l.length>1){ul.push(linkify(l.replace(/^[・•\-]\s*/,''),re,ctx))}
+  else if(/^(追加|削除) ・/.test(l)){ul.push('<b>'+l.slice(0,2)+'</b> '+linkify(l.slice(4),re,ctx))}
+  else if(!l){fl()}
+  else{fl();out.push('<p>'+linkify(l,re,ctx)+'</p>')}
+ }
+ fl();return out.join('')
+}
+function pageArticle(id,q,sec){
+ const a=byId.get(+id);if(!a){app.innerHTML='<div class="box">記事が見つかりません。</div>';return}
+ const re=q?hlRe(parse(q)):null;
+ const same=(byMod[a[1]]||[]).filter(x=>x!==a&&x[2]===a[2]&&x[4]===a[4]).slice(0,40);
+ const hi=hubIdx(a);
+ app.innerHTML=`${q?`<a href="#/s/${encodeURIComponent(q)}">← 「${esc(q)}」の検索結果に戻る</a>`:''}
+ <div class="box art"><div class="crumb">${srcBadge(a)}${modLink(a[1])}${a[4]?' ／ '+esc(a[4]):''}</div><h1>${hl(a[3],re)}</h1>${a[9]&&a[9].length>2?`<details class="stoc" ${a[9].length<=40?'open':''}><summary>この記事の目次（${a[9].length}節）</summary><ol>${a[9].map((t,i)=>`<li><a href="#sec${i}" data-sec="${i}">${esc(t)}</a></li>`).join('')}</ol></details>`:''}${fmtBody(a,re)}
+ ${a[6]?'':'<p class="mut small">※ この記事は Mod に日本語訳がないため英語のままです。</p>'}</div>
+ ${hi>=0?`<p class="tip"><b>特集</b><a href="#/hub/${hi}">この記事は特集ページになっています。関わるModと関連記事と一緒に読む →</a></p>`:''}
+ ${same.length?`<h2>同じ分類の記事</h2><div class="list cols">${same.map(x=>`<a href="#/a/${x[0]}">${esc(x[3])}</a>`).join('')}</div>`:''}
+ ${a[1]?`<p><a href="#/m/${encodeURIComponent(a[1])}">→ ${esc(modName(a[1]))} の記事をすべて見る</a></p>`:''}`;
+ app.querySelectorAll('[data-sec]').forEach(x=>x.onclick=e=>{e.preventDefault();jump(x.dataset.sec)});
+ function jump(n){const el=document.getElementById('sec'+n);if(!el)return false;app.querySelectorAll('.sec.tgt').forEach(x=>x.classList.remove('tgt'));el.classList.add('tgt');el.scrollIntoView();return true}
+ if(sec!=null&&sec!==''&&jump(sec))return;
+ window.scrollTo(0,0);
+ if(q){const mk=app.querySelector('.art p mark,.art li mark,.art h3 mark,.art h4 mark,.art pre mark');if(mk&&mk.getBoundingClientRect().top>innerHeight*.8)mk.scrollIntoView({block:'center'})}
+}
+const CL={spell:'呪文',glyph:'グリフ',origin:'オリジン',entity:'モブ・エンティティ',biome:'バイオーム',trait:'特性',effect:'効果',enchantment:'エンチャント',item:'アイテム',block:'ブロック',structure:'構造物',dimension:'ディメンション'};
+// 1. 主要アイテム・ブロック：names（日本語・英語・種類）を基本に、content にだけある名前を足す
+const CT={item:'アイテム',block:'ブロック',entity:'モブ',effect:'効果',enchantment:'エンチャント',biome:'バイオーム',spell:'呪文'};
+let NBM=null;
+function itemsOf(k){
+ if(!NBM){NBM={};for(const x of N)(NBM[x[3]]=NBM[x[3]]||[]).push(x)}
+ const m=M.mods[k],seen=new Set(),out=[];
+ for(const x of NBM[k]||[]){const key=x[0]||x[1];if(!key||seen.has(key))continue;seen.add(key);out.push([key,x[0]?x[1]:'',x[2]])}
+ for(const [g,arr] of Object.entries(m.content||{}))for(const ja of arr){if(seen.has(ja))continue;seen.add(ja);out.push([ja,'',CT[g]||CL[g]||g])}
+ return out}
+function artList(arr){return `<div class="list ${arr.length>6?'cols':''}">${arr.map(a=>`<a href="#/a/${a[0]}">${esc(a[3])}</a>`).join('')}</div>`}
+const modRel=(l,arr)=>arr&&arr.length?`<div class="kick">${l}</div><div class="chips">${arr.map(x=>`<a class="chip" href="#/m/${encodeURIComponent(x)}">${esc(modName(x)||x)}${TIER[x]?` <small>${TIER[x]==='L'?'LIB':TIER[x]}</small>`:''}</a>`).join('')}</div>`:'';
+const why=k=>{const m=M.mods[k];return [CCNT[k]?'中身 '+CCNT[k].toLocaleString():'',m.rec?'レシピ '+m.rec.toLocaleString():'',m.ub.length?'被依存 '+m.ub.length:''].filter(Boolean).join(' · ')};
+// 15. 全mod共通テンプレート（章の番号と順序は固定。中身のない章は出さない）
+const CH={ov:['01','概要'],how:['02','始め方・遊び方'],items:['03','主要アイテム・ブロック'],prog:['04','進行・目標'],rel:['05','連携・依存'],arts:['06','記事一覧'],cfg:['07','設定'],url:['08','公式リンク']};
+// ライブラリ専用の骨格（前提Modとして1行＋被依存先）
+const CHL={ov:['01','概要'],deps:['02','このライブラリを使うMod'],items:['03','主要アイテム・ブロック'],arts:['04','記事一覧'],cfg:['05','設定'],url:['06','公式リンク']};
+function pageMod(k,ch){
+ const m=M.mods[k];if(!m){app.innerHTML='<div class="box">Modが見つかりません。</div>';return}
+ const c=M.cats[m.cat]||[m.cat],t=TIER[k],lib=t==='L',S=lib?CHL:CH;
+ const arts=(byMod[k]||[]);
+ const cfg=arts.filter(a=>a[2]===CFG);
+ const groups={};arts.forEach(a=>{if(a[2]===CFG)return;if(a[2]===1&&a[3].endsWith(' の概要'))return;(groups[a[2]]=groups[a[2]]||[]).push(a)});
+ const nArt=Object.values(groups).reduce((s,x)=>s+x.length,0);
+ const items=itemsOf(k);const w=why(k);
+ const B={};
+ B.ov=`<p class="lead">${esc(m.o||m.sh)}</p>`+(lib?`<p class="tip"><b>前提Mod</b>${m.ub.length?`${m.ub.length} 個のModの前提として入っています。`:'ほかのModの動作を支える共通部品として入っています。'}</p>`:'')+(m.p?`<p class="tip"><b>このパックでは</b>${esc(m.p)}</p>`:'')+
+  `<div class="mmeta">${esc(c[0])}${lib?"":" ／ "+esc(TL[t])}${w?' ／ '+w:''}${m.side==='client'?' ／ クライアントのみ':''}<br>ID: ${esc(m.ids.join(', '))}　${m.v?'v'+esc(m.v)+'　':''}${esc(m.jar)}.jar</div>`;
+ if(lib){const dep=[...m.ub].sort((x,y)=>(TSC[y]||0)-(TSC[x]||0));
+  B.deps=(dep.length?`<div class="list deps">${dep.map(x=>`<a href="#/m/${encodeURIComponent(x)}"><b>${esc(modName(x)||x)}</b> ${M.mods[x]?catTag(x)+' '+tierTag(x):''} <span class="mut small">${M.mods[x]?esc(M.mods[x].sh.slice(0,70)):''}</span></a>`).join('')}</div>`:'')+modRel('このライブラリ自身が必要とするMod',m.req)+modRel('連携するMod',m.lb);
+ }else{
+  const faq=arts.filter(a=>a[2]===0),gs=arts.filter(a=>a[2]===3&&/はじめに/.test(a[4]));
+  B.how=(m.h.length?`<ul class="pts">${m.h.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'')+(m.tip?`<p class="tip"><b>コツ</b>${esc(m.tip)}</p>`:'')+(faq.length||gs.length?`<div class="kick">関連する記事</div>`+artList([...faq,...gs]):'');
+  const route=A.filter(a=>a[2]===1&&a[4]==='進め方'&&a.h.includes(m.n.toLowerCase()));
+  const prog=arts.filter(a=>(a[2]===5&&/進捗/.test(a[4]))||(a[2]===3&&/進行|ティア/.test(a[4]+a[3])));
+  const places=[...((m.content||{}).dimension||[]),...((m.content||{}).structure||[])];
+  B.prog=(route.length||prog.length?artList([...route,...prog]):'')+(places.length?`<div class="kick">行き先（ディメンション・構造物）</div><div class="chips">${places.slice(0,40).map(x=>`<a class="chip" href="#/s/${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>${places.length>40?`<div class="mut small">ほか ${places.length-40} 件は「主要アイテム・ブロック」の「構造物」「ディメンション」から見られます</div>`:''}`:'');
+  const ia=arts.filter(a=>a[2]===1&&/^(連携：|パック独自)/.test(a[3]));
+  B.rel=(m.hub.length?`<div class="kick">連携の解説（特集ページ）</div><div class="chips">${m.hub.map(i=>`<a class="chip" href="#/hub/${i}">${esc(M.hubs[i])}</a>`).join('')}</div>`:'')+(ia.length?artList(ia):'')+
+   modRel('必要な前提Mod',m.req)+modRel('対応している連携先',m.opt)+modRel('このModを前提にしているMod',m.ub)+modRel('このModと連携するMod',m.lb);
+ }
+ if(items.length){const ty={};items.forEach(x=>ty[x[2]]=(ty[x[2]]||0)+1);
+  B.items=`<div class="mmeta">${items.length.toLocaleString()} 件${m.rec?` ／ レシピ ${m.rec.toLocaleString()} 件`:''}　— 名前を押すと名前ページ（どのModの何か・その名前が出てくる記事）を開きます</div><div class="ibar"><input id="iq" class="fin" type="search" placeholder="名前で絞り込む（日本語・英語）" autocomplete="off"><span class="chips" id="ity"><button class="chip on" type="button" data-t="">すべて <small>${items.length}</small></button>${Object.entries(ty).sort((x,y)=>y[1]-x[1]).map(([n,v])=>`<button class="chip" type="button" data-t="${esc(n)}">${esc(n)} <small>${v}</small></button>`).join('')}</span></div><div class="items" id="il"></div><div class="mut small" id="ist"></div><button class="chip more" id="imore" type="button">さらに表示</button>`}
+ if(nArt)B.arts=`<input id="mq" class="fin" type="search" placeholder="このModの記事を絞り込む" autocomplete="off"><div id="ml">${Object.entries(groups).sort((x,y)=>x[0]-y[0]).map(([s,arr])=>`<h3>${esc(SRC[s])}（${arr.length}）</h3><div class="list cols">${arr.map(a=>`<a href="#/a/${a[0]}" data-h="${esc(a.h.slice(0,4000))}">${esc(a[3])}</a>`).join('')}</div>`).join('')}</div>`;
+ if(cfg.length)B.cfg=`<p class="mut small">サーバーの設定ファイルの中身（${cfg.length} 件）。数値の調整を確かめたいときに。</p>`+(cfg.length>12?`<details class="cfgd"><summary>設定ファイルの記事 ${cfg.length} 件を表示</summary>${artList(cfg)}</details>`:artList(cfg));
+ if(m.url)B.url=`<p><a class="ext" href="${esc(m.url)}" target="_blank" rel="noopener">公式ページを開く ↗</a> <span class="mmeta">${esc(m.url)}</span></p>`;
+ const keys=Object.keys(S).filter(x=>B[x]);
+ const ttl=x=>x==='arts'?`${S[x][1]}（${nArt}件）`:x==='cfg'?`${S[x][1]}（${cfg.length}件）`:S[x][1];
+ app.innerHTML=`<div class="box modh"><div class="crumb"><a href="#/mods">Mod一覧</a> ／ ${esc(c[0])}${lib?"":" ／ "+esc(TL[t])}</div><h1>${esc(m.n)} ${catTag(k)} ${tierTag(k)} ${m.side==='client'?'<span class="badge">クライアントのみ</span>':''}</h1>
+ <nav class="ctoc">${keys.map(x=>`<a href="#/m/${encodeURIComponent(k)}" data-ch="${x}"><i>${S[x][0]}</i>${esc(S[x][1])}</a>`).join('')}</nav></div>
+ ${keys.map(x=>`<section class="chap" id="ch-${x}"><h2 class="ch"><em>${S[x][0]}</em> ${esc(ttl(x))}</h2>${B[x]}</section>`).join('')}`;
+ app.querySelectorAll('[data-ch]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById('ch-'+a.dataset.ch);if(el)el.scrollIntoView()});
+ const mq=document.getElementById('mq');if(mq)mq.oninput=()=>{const tt=parse(mq.value);app.querySelectorAll('#ml a').forEach(x=>{x.style.display=tt.every(tm=>tm.v.some(v=>x.dataset.h.includes(v)))?'':'none'})};
+ if(items.length){
+  const IL=document.getElementById('il'),IQ=document.getElementById('iq'),IM=document.getElementById('imore'),IS=document.getElementById('ist');const LIM=120;let ty='',shown=0,list=items;
+  const low=items.map(x=>(x[0]+' '+x[1]).toLowerCase());
+  const draw=more=>{if(!more){const tt=parse(IQ.value);list=items.filter((x,i)=>(!ty||x[2]===ty)&&tt.every(tm=>tm.v.some(v=>low[i].includes(v))));shown=0;IL.innerHTML=''}
+   IL.insertAdjacentHTML('beforeend',list.slice(shown,shown+LIM).map(x=>`<a class="it" href="${nhref(x[0])}">${esc(x[0])}<small>${x[1]?esc(x[1])+' · ':''}${esc(x[2])}</small></a>`).join(''));shown=Math.min(list.length,shown+LIM);
+   IS.textContent=list.length?`${list.length.toLocaleString()} 件中 ${shown.toLocaleString()} 件を表示`:'当てはまる名前はありません';IM.style.display=shown<list.length?'':'none';IM.textContent=`さらに表示（残り ${list.length-shown} 件）`};
+  IQ.oninput=()=>draw();IM.onclick=()=>draw(true);
+  document.querySelectorAll('#ity [data-t]').forEach(b=>b.onclick=()=>{ty=b.dataset.t;document.querySelectorAll('#ity [data-t]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  draw()}
+ const ce=ch&&document.getElementById('ch-'+ch);if(ce){ce.scrollIntoView();return}
+ window.scrollTo(0,0);
+}
+// 18. Mod一覧：ティア（S→A→B）ごとに分け、主要Modを上に。ライブラリは最後に別枠
+function pageMods(cat){
+ const ks=Object.keys(M.mods).sort((a,b)=>M.mods[a].n.localeCompare(M.mods[b].n,'en',{sensitivity:'base'}));
+ const cnt={};ks.forEach(k=>cnt[M.mods[k].cat]=(cnt[M.mods[k].cat]||0)+1);
+ const tc={};ks.forEach(k=>tc[TIER[k]]=(tc[TIER[k]]||0)+1);
+ const sel=ks.filter(k=>!cat||M.mods[k].cat===cat);
+ const card=modCard;
+ let h=`<div class="ixh"><h1>MOD<br>LIST</h1><div class="q">Mod一覧 — ${ks.length}件（S ${tc.S||0} ／ A ${tc.A||0} ／ B ${tc.B||0} ／ ライブラリ ${tc.L||0}）</div></div><div class="chips"><a class="chip ${!cat?'on':''}" href="#/mods">すべて</a>${Object.entries(M.cats).map(([c,v])=>`<a class="chip ${cat===c?'on':''}" href="#/mods/${c}">${esc(v[0])} <small>${cnt[c]||0}</small></a>`).join('')}</div>
+ <details class="note tierd"><summary>並び順とティアの決め方</summary>影響度の点数＝中身（アイテム・ブロック等）の数（400以上:3点／100以上:2点／20以上:1点）＋レシピ数（1000以上:3／200以上:2／30以上:1）＋このModを前提にしているModの数（5以上:3／2以上:2／1:1）＋カテゴリ（魔法・技術・装備・モブ・システム:1）。7点以上を S、4点以上を A、それ未満を B とし、カテゴリが「ライブラリ（前提Mod）」のものは最後にまとめています。同じティアの中は点数の高い順、同点は名前順。</details>`;
+ for(const t of ['S','A','B','L']){
+  const arr=sel.filter(k=>TIER[k]===t).sort((a,b)=>t==='L'?M.mods[b].ub.length-M.mods[a].ub.length:TSC[b]-TSC[a]);
+  if(!arr.length)continue;
+  h+=`<h2 class="th"><em>${t==='L'?'LIB':t}</em> ${esc(TL[t].replace(/^[SAB] — /,''))}　${arr.length}</h2>`;
+  h+=t==='L'?`<p class="note">ほかのModを動かすための共通部品です。右の数字は、これを前提にしているModの数。</p><div class="grid libs">${arr.map(k=>`<div class="mcard lib" data-k="${esc(k)}"><b>${esc(M.mods[k].n)}</b><span class="mmeta">${M.mods[k].ub.length?'被依存 '+M.mods[k].ub.length:'—'}</span></div>`).join('')}</div>`:`<div class="grid">${arr.map(card).join('')}</div>`;
+ }
+ app.innerHTML=h;
+ app.querySelectorAll('.mcard').forEach(e=>e.onclick=()=>location.hash='#/m/'+encodeURIComponent(e.dataset.k));
+}
+function pageList(src){
+ const arr=A.filter(a=>a[2]==src);
+ if(src==0||src==7){const g={};arr.forEach(a=>{const c=a[4].replace(/^[^・]*・/,'')||'その他';(g[c]=g[c]||[]).push(a)});
+  app.innerHTML=`<h1>${esc(SRC[src])}（${arr.length}）</h1>`+Object.entries(g).map(([c,l])=>`<h2>${esc(c)}</h2><div class="list ${l.length>6?'cols':''}">${l.map(a=>`<a href="#/a/${a[0]}">${esc(a[3])}</a>`).join('')}</div>`).join('');return}
+ app.innerHTML=`<h1>${esc(SRC[src])}（${arr.length}）</h1><div class="list ${arr.length>20?'cols':''}">${arr.map(a=>`<a href="#/a/${a[0]}">${esc(a[3])}</a>`).join('')}</div>`;
+}
+function pageGuide(){
+ const pick=re=>A.filter(a=>a[2]===1&&re.test(a[3]));
+ const sec=(t,arr)=>`<h2>${t}</h2><div class="list">${arr.map(a=>`<a href="#/a/${a[0]}">${esc(a[3].replace(/^(連携：|改善案（[^）]*）：)/,''))}</a>`).join('')}</div>`;
+ const hubs=`<h2>Mod同士の連携（特集）</h2><div class="list">${M.hubs.map((t,i)=>`<a href="#/hub/${i}">${esc(t)}</a>`).join('')}</div>`;
+ app.innerHTML=`<h1>このパック向けの解説・改善点</h1>`+sec('進め方',pick(/^おすすめの進め方/))+hubs+sec('パック独自の連携',pick(/^パック独自/))+sec('改善点（ゲーム性）',pick(/^改善案（ゲーム性）/))+sec('改善点（軽量化・システム）',pick(/^改善案（軽量化/));
+}
+// 2. 名前ページ：名前 → 種類 → Mod → その名前が出てくる記事（開いたときにだけ記事を走査）
+function pageName(key){
+ const t0=performance.now(),X=names(),es=X.by.get(key.toLowerCase())||[];
+ if(!es.length){app.innerHTML=`<div class="box">「${esc(key)}」という名前は見つかりません。 <a class="chip" href="${shash(key,{t:'n'})}">「${esc(key)}」を含む名前を探す</a> <a class="chip" href="${shash(key,{})}">「${esc(key)}」で記事を検索する</a></div>`;window.scrollTo(0,0);return}
+ const title=es[0].k,tl=title.toLowerCase();
+ const ens=[...new Set(es.map(e=>e.en).filter(x=>x&&x.toLowerCase()!==tl))],jas=[...new Set(es.map(e=>e.ja).filter(x=>x&&x!==title))];
+ const vs=[...new Set(es.flatMap(e=>[e.ja,e.en]).filter(Boolean).map(x=>x.toLowerCase()))],mods=new Set(es.map(e=>e.mod)),tys=[...new Set(es.map(e=>e.ty))];
+ const hits=[];let cfgN=0;
+ for(const a of A){let n=0;for(const v of vs)n+=countOcc(a.h,v,20);if(!n)continue;if(a[2]===CFG&&!incCfg){cfgN++;continue}
+  const tt=vs.some(v=>countOcc(a.tl,v,1));hits.push([(tt?40:0)+(mods.has(a[1])?15:0)+PRI[a[2]]+(a[6]?4:0)+Math.min(10,Math.round(3*Math.log2(1+n))),a])}
+ hits.sort((x,y)=>y[0]-x[0]);const arts=hits.map(x=>x[1]);
+ const terms=[{t:tl,v:vs}],re=hlRe(terms);cur.q=title;
+ // 同じModの同じ種類の名前（names の並びで近いもの）
+ const e0=es[0],ix=X.L.indexOf(e0),sib=[];
+ for(let d=1;d<200&&sib.length<24;d++)for(const j of [ix-d,ix+d]){const e=X.L[j];if(e&&e.mod===e0.mod&&e.ty===e0.ty&&e.k!==title&&!sib.some(x=>x.k===e.k))sib.push(e)}
+ const LIM=30;
+ app.innerHTML=`<div class="crumb"><a href="#/">ホーム</a> ／ 名前ページ ／ ${tys.map(esc).join('・')}</div>
+ <div class="box npage"><h1>${esc(title)} ${tys.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}</h1>
+ ${ens.length?`<div class="nen">${ens.map(esc).join(' ／ ')}</div>`:''}${jas.length?`<div class="mut small">日本語名：${jas.map(esc).join('、')}</div>`:''}
+ <div class="kick">WHAT &amp; WHERE — どのModの何か</div>
+ <table class="ntab"><tr><th>種類</th><th>MOD</th><th>英語名</th><th></th></tr>${es.map(e=>`<tr><td><span class="badge">${esc(e.ty)}</span></td><td>${M.mods[e.mod]?`<a href="#/m/${encodeURIComponent(e.mod)}"><b>${esc(modName(e.mod))}</b></a> ${catTag(e.mod)}${tierTag(e.mod)}`:esc(e.mod)}</td><td>${esc(e.en||'—')}</td><td>${M.mods[e.mod]?`<a href="#/m/${encodeURIComponent(e.mod)}?ch=items">このModの名前一覧</a>`:''}</td></tr>`).join('')}</table>
+ ${mods.size>1?`<p class="mut small">同じ名前が ${mods.size} 個のModにあります。</p>`:''}</div>
+ <h2><em>${arts.length.toLocaleString()}</em> この名前が出てくる記事</h2>
+ <p class="mut small">タイトル・本文に「${vs.map(esc).join('」「')}」が出てくる記事${cfgN?`。設定ファイルの ${cfgN} 件は外しています（検索の「設定も含める」と同じ）`:''}</p>
+ ${arts.length?`<div id="rl">${arts.slice(0,LIM).map(a=>resItem(a,terms,re)).join('')}</div>${arts.length>LIM?`<button class="chip more" id="more">さらに表示（残り ${arts.length-LIM} 件）</button>`:''}`:'<div class="box">この名前が出てくる記事はありません（名前の一覧にだけ載っています）。</div>'}
+ ${sib.length?`<h2>同じModの${esc(e0.ty)}</h2><div class="chips">${sib.map(e=>`<a class="chip" href="${nhref(e.k)}">${esc(e.k)}</a>`).join('')}</div>`:''}
+ <p class="chips" style="margin-top:18px"><a class="chip" href="${shash(title,{})}">「${esc(title)}」で全文検索</a><a class="chip" href="${shash(title,{t:'n'})}">似た名前を探す</a></p>
+ <p class="note">名前ページの表示 ${Math.round(performance.now()-t0)}ms</p>`;
+ bindRes();let shown=LIM;const mb=document.getElementById('more');
+ if(mb)mb.onclick=()=>{document.getElementById('rl').insertAdjacentHTML('beforeend',arts.slice(shown,shown+LIM).map(a=>resItem(a,terms,re)).join(''));shown+=LIM;bindRes();if(shown>=arts.length)mb.remove();else mb.textContent=`さらに表示（残り ${arts.length-shown} 件）`};
+ window.scrollTo(0,0);
+}
+// 4. 連携テーマ（hubs）の特集ページ
+const HA=[];
+function hubArt(i){if(HA[i]===undefined)HA[i]=A.find(a=>a[2]===1&&a[3]==='連携：'+M.hubs[i])||null;return HA[i]}
+function hubIdx(a){return a[2]===1&&/^連携：/.test(a[3])?M.hubs.findIndex(h=>a[3]==='連携：'+h):-1}
+function hubMods(i){return Object.keys(M.mods).filter(k=>(M.mods[k].hub||[]).includes(i)).sort((x,y)=>(TSC[y]||0)-(TSC[x]||0))}
+function hubTitle(i){const t=M.hubs[i],m=t.match(/^(.*?)（(.*)）$/);return m?[m[1],m[2]]:[t,'']}
+function hubLead(i){const a=hubArt(i);if(!a)return '';const l=a[5].split('\n')[0];return l.length>90?l.slice(0,90)+'…':l}
+function hubRel(art,ks){const ns=ks.map(k=>[k,M.mods[k].n.toLowerCase()]),set=new Set(ks),out=[];
+ for(const a of A){if(a===art||!(a[2]===0||a[2]===1||a[2]===7))continue;let c=0;for(const [k,n] of ns)if(a[1]===k||a.h.includes(n))c++;
+  if(c>=2||(set.has(a[1])&&a[2]!==7))out.push([c*10+PRI[a[2]],a])}
+ return out.sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
+function hubCards(lead){return `<div class="fgrid">${M.hubs.map((h,i)=>{const [t,sub]=hubTitle(i);return `<a href="#/hub/${i}"><i>${pad2(i+1)}</i><b>${esc(t)}</b><small>${sub?esc(sub)+' / ':''}${hubMods(i).length} MODS</small>${lead?`<span>${esc(hubLead(i))}</span>`:''}</a>`}).join('')}</div>`}
+function pageHubs(){
+ app.innerHTML=`<div class="ixh"><h1>FEATURE<br>INDEX</h1><div class="q">連携テーマ特集 — ${M.hubs.length}本</div></div>
+ <p class="lead">このパックで Mod 同士がどうつながっているかを、テーマごとにまとめた特集です。各特集ページでは、解説・関わるMod・関連する記事をまとめて読めます。</p>${hubCards(true)}`;window.scrollTo(0,0)}
+function pageHub(i){
+ i=+i;const n=M.hubs.length;if(!(i>=0&&i<n)){app.innerHTML='<div class="box">特集が見つかりません。 <a href="#/hubs">特集の一覧へ</a></div>';return}
+ const art=hubArt(i),ks=hubMods(i),[t,sub]=hubTitle(i),rel=hubRel(art,ks);
+ app.innerHTML=`<div class="crumb"><a href="#/">ホーム</a> ／ <a href="#/hubs">連携テーマ特集</a> ／ FEATURE ${pad2(i+1)} / ${pad2(n)}</div>
+ <section class="feat"><div class="fno">${pad2(i+1)}</div><div><div class="kick">FEATURE — 連携テーマ特集</div><h1>${esc(t)}</h1>${sub?`<div class="fsub">${esc(sub)}</div>`:''}<div class="kick" style="margin-top:8px">${ks.length} MODS${rel.length?' / '+rel.length+' ARTICLES':''}</div></div></section>
+ ${art?`<div class="box art">${fmtBody(art,null)}<p class="mut small"><a href="#/a/${art[0]}">元の記事：${esc(art[3])}</a></p></div>`:''}
+ ${ks.length?`<h2 class="th"><em>${ks.length}</em> このテーマのMod</h2><div class="grid">${ks.map(modCard).join('')}</div>`:''}
+ ${rel.length?`<h2 class="th"><em>${rel.length}</em> 関連する記事</h2><p class="note">このテーマのModの「よくある質問」「解説」と、このテーマのModを2つ以上扱う記事（多く扱う順）。</p>${artList(rel.slice(0,40))}${rel.length>40?`<p class="mut small">ほか ${rel.length-40} 件</p>`:''}`:''}
+ <nav class="fnav">${i>0?`<a href="#/hub/${i-1}">← ${pad2(i)} ${esc(hubTitle(i-1)[0])}</a>`:'<span></span>'}<a href="#/hubs">特集の一覧</a>${i<n-1?`<a href="#/hub/${i+1}">${pad2(i+2)} ${esc(hubTitle(i+1)[0])} →</a>`:'<span></span>'}</nav>`;
+ app.querySelectorAll('.mcard').forEach(e=>e.onclick=()=>location.hash='#/m/'+encodeURIComponent(e.dataset.k));window.scrollTo(0,0)}
+function pageHome(){
+ const ex=['魔法 始め方','鉱石 倍化','オリジン 変更','マナ 共有','ME チャンネル','ガイアの守護者','鉱石 5倍','敵 レベル','イグニス','ポンダー 歯車','人間性','Create ストレス','インスクリプション'];
+ const faq=A.filter(a=>a[2]===0);
+ const tot={};A.forEach(a=>tot[a[2]]=(tot[a[2]]||0)+1);
+ // 表紙用のメタ情報（表示のみ。データは読むだけ）
+ const nMods=Object.keys(M.mods).length;
+ const bd=new Date(M.built+'T00:00:00');const dow=isNaN(bd)?'':' '+['SUN','MON','TUE','WED','THU','FRI','SAT'][bd.getDay()];
+ const vc={};for(const k in M.mods){const v=(M.mods[k].jar||'').match(/(?:^|[-_+])(1\.2\d(?:\.\d+)?)(?=[-_+.]|$)/);if(v)vc[v[1]]=(vc[v[1]]||0)+1}
+ const mcv=(Object.entries(vc).sort((a,b)=>b[1]-a[1])[0]||[''])[0];
+ app.innerHTML=`<section class="cover">
+ <div class="cmeta"><span>MOD INDEX — PACK EDITION</span><span>${esc(String(M.built).replace(/-/g,'.'))}${dow}</span><span>${mcv?'MC '+esc(mcv)+' / ':''}${A.length.toLocaleString()} ARTICLES / ${N.length.toLocaleString()} NAMES</span></div>
+ <div class="ctitle">MOD INDEX</div>
+ <div class="csub"><b>入っているmod全部</b><span>EVERY MOD IN MINECRAFT_TROJAN</span></div>
+ <div class="sticker" aria-label="全${nMods}件収録"><i>全</i><b>${nMods}</b><u>件収録!</u></div>
+ </section>
+ <p class="lead">このワールドに入っている ${nMods} 個の Mod について、ゲーム内ガイドブック・アイテムや能力の説明文・設定ファイル・このパック向けの解説をまとめて検索できます。上の検索欄に、知りたいことを単語で入れてください（複数の単語はスペースで区切ると、すべてを含む記事が出ます）。日本語で検索すると、英語の記事も対応する英語名で探します。</p>
+ <div class="kick">SEARCH EXAMPLES — 検索の例</div>
+ <div class="chips">${ex.map(x=>`<a class="chip" href="#/s/${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>
+ <h2><em>FEATURE</em> 連携テーマ特集 ${M.hubs.length}本</h2>
+ <p class="note" style="margin-top:0">Mod同士のつながりをテーマごとに。解説・関わるMod・関連記事をまとめた特集ページです。</p>
+ ${hubCards(false)}<p><a class="chip" href="#/hubs">特集の一覧へ →</a></p>
+ <h2><em>収録内容</em> CONTENTS</h2>
+ <div class="toc">${SRC.map((s,i)=>`<a href="${i===5||i===6||i===3||i===4?'#/s/'+encodeURIComponent(' ')+'?src='+i:'#/list/'+i}"><span>${esc(s)}</span><em>${(tot[i]||0).toLocaleString()}件</em></a>`).join('')}</div>
+ <p class="note">記事の合計：${A.length.toLocaleString()} 本（うち設定ファイル ${(tot[CFG]||0).toLocaleString()} 本。検索では設定ファイルを最初は外しています）。アイテム・ブロック・モブなどの名前：${N.length.toLocaleString()} 件。<br>データ作成日：${M.built}。Mod を追加・更新したら作り直す必要があります。</p>
+ <h2><em>特集</em> よくある質問</h2>${(()=>{const g={};faq.forEach(a=>{const c=a[4].replace(/^[^・]*・/,'');(g[c]=g[c]||[]).push(a)});return Object.entries(g).map(([c,l])=>`<div class="kick" style="margin-top:14px">${esc(c)}</div><div class="list cols">${l.map(a=>`<a href="#/a/${a[0]}">${esc(a[3])}</a>`).join('')}</div>`).join('')})()}
+ <h2><em>主要Mod</em> S TIER</h2><div class="chips">${Object.keys(M.mods).filter(k=>TIER[k]==='S').sort((a,b)=>TSC[b]-TSC[a]).map(k=>`<a class="chip" href="#/m/${encodeURIComponent(k)}">${esc(M.mods[k].n)}</a>`).join('')}<a class="chip" href="#/mods">ほかのModはMod一覧へ</a></div>
+ <h2>読みもの</h2><div class="chips"><a class="chip" href="#/hubs">連携テーマ特集</a><a class="chip" href="#/guide">進め方・連携・改善点</a><a class="chip" href="#/list/7">用語集</a><a class="chip" href="#/mods">Mod一覧</a><a class="chip" href="#/list/2">オリジン（種族）一覧</a></div>`;
+}
+function route(){
+ // ? より前（ページ）と後（パラメータ）を分けてから解く（名前や検索語に ? & + が入っていても崩れないように）
+ const raw=location.hash.slice(1)||'/',qp=raw.indexOf('?');let p=qp<0?raw:raw.slice(0,qp);try{p=decodeURIComponent(p)}catch(e){}
+ const params=new URLSearchParams(qp<0?'':raw.slice(qp+1));
+ closeSug();
+ let m;
+ if((m=p.match(/^\/s\/(.*)$/))){const q=m[1];if(!q.trim()&&params.get('src')!=null){pageList(+params.get('src'));return}pageSearch(q,params.get('src')||'',params.get('mod')||'',{cat:params.get('cat')||'',t:params.get('t')||'',nt:params.get('nt')||''});return}
+ if((m=p.match(/^\/a\/(\d+)$/))){pageArticle(m[1],params.get('q')||'',params.get('sec'));return}
+ if((m=p.match(/^\/n\/(.+)$/))){pageName(m[1]);return}
+ if((m=p.match(/^\/m\/(.+)$/))){pageMod(m[1],params.get('ch')||'');return}
+ if((m=p.match(/^\/mods\/?(.*)$/))){pageMods(m[1]);return}
+ if((m=p.match(/^\/list\/(\d+)$/))){pageList(+m[1]);return}
+ if((m=p.match(/^\/hub\/(\d+)$/))){pageHub(m[1]);return}
+ if(p==='/hubs'){pageHubs();return}
+ if(p==='/guide'){pageGuide();return}
+ qi.value='';pageHome();
+}
+// 14. 検索候補（サジェスト）：入力中は画面を変えず、候補だけを出す。Enter／検索ボタン／候補の選択で移動する
+const SG=document.getElementById('sug');let sgItems=[],sgi=-1;
+function closeSug(){if(!SG.hidden){SG.hidden=true;SG.innerHTML=''}sgItems=[];sgi=-1;qi.setAttribute('aria-expanded','false');qi.removeAttribute('aria-activedescendant')}
+// ひらがなで打っている途中（変換前）でもカタカナの名前に当たるように、候補だけはカタカナにした語も試す
+const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+function sugTerms(v){const t=parse(v);for(const x of t){const k=kata(x.t);if(k!==x.t&&!x.v.includes(k))x.v.push(k)}return t}
+function sugCompute(v){
+ const ql=v.toLowerCase().trim().replace(/[\s　]+/g,' ');if(!ql)return [];
+ const terms=sugTerms(v),qk=kata(ql),out=[],tiny=/^[\x00-\x7f]$/.test(ql);
+ const pre=s=>s.startsWith(ql)||s.startsWith(qk);
+ // Mod（名前・ID）
+ const ms=[];for(const k in M.mods){const n=M.mods[k].n.toLowerCase();if(terms.every(tm=>tm.v.some(x=>n.includes(x)||k.includes(x))))ms.push([(pre(n)||pre(k)?50:0)+(TSC[k]||0),k])}
+ ms.sort((x,y)=>y[0]-x[0]).slice(0,4).forEach(([,k])=>out.push({g:'MOD',h:'#/m/'+encodeURIComponent(k),l:M.mods[k].n,m:(M.cats[M.mods[k].cat]||[''])[0]+(TIER[k]?' · '+(TIER[k]==='L'?'LIB':TIER[k]):'')}));
+ if(!tiny){
+  // 名前（アイテム・ブロック・モブ・呪文など）：同じ名前は1行にまとめる
+  const seen=new Map();for(const e of searchNames(terms,ql,false)){let r=seen.get(e.k);if(!r){if(seen.size>=6)continue;seen.set(e.k,r={e,n:0})}r.n++}
+  for(const {e,n} of seen.values())out.push({g:'名前（アイテム等）',h:nhref(e.k),l:e.k,m:e.ty+' · '+(modName(e.mod)||e.mod)+(n>1?` ほか${n-1}`:'')});
+  // 記事（タイトル）：設定ファイルは「設定も含める」が ON のときだけ
+  const as=[];for(const a of A){if(a[2]===CFG&&!incCfg)continue;if(!terms.every(tm=>tm.v.some(x=>a.tl.includes(x))))continue;const c=titleCores(a);
+   as.push([(c.some(x=>x===ql||x===qk)?100:c.some(pre)?50:0)+PRI[a[2]]+(a[6]?4:0)-a.tl.length/20,a])}
+  as.sort((x,y)=>y[0]-x[0]).slice(0,6).forEach(([,a])=>out.push({g:'記事',h:'#/a/'+a[0],l:a[3],m:SRC[a[2]]+(a[1]?' · '+modName(a[1]):'')}));
+ }
+ out.unshift({g:'',h:shash(v.trim(),{}),l:`「${v.trim()}」で記事を検索`,m:'Enter',all:1});
+ return out}
+function sugShow(){
+ const v=qi.value;if(!v.trim()){closeSug();return}
+ sgItems=sugCompute(v);sgi=-1;const re=hlRe(sugTerms(v));let g=null,h='';
+ sgItems.forEach((it,i)=>{if(it.g&&it.g!==g){g=it.g;h+=`<div class="sgh">${esc(g)}</div>`}
+  h+=`<a class="sgi${it.all?' sgall':''}" id="sg${i}" role="option" href="${esc(it.h)}" data-i="${i}"><span>${it.all?esc(it.l):hl(it.l,re)}</span><small>${esc(it.m)}</small></a>`});
+ SG.innerHTML=h;SG.hidden=false;qi.setAttribute('aria-expanded','true')}
+function sugMark(){SG.querySelectorAll('.sgi').forEach(x=>x.classList.toggle('act',+x.dataset.i===sgi));const el=document.getElementById('sg'+sgi);
+ if(el){el.scrollIntoView({block:'nearest'});qi.setAttribute('aria-activedescendant','sg'+sgi)}else qi.removeAttribute('aria-activedescendant')}
+function doSearch(){const v=qi.value.trim();closeSug();if(v)go(v,'','');else qi.focus()}
+qi.addEventListener('input',sugShow);
+qi.addEventListener('focus',()=>{if(qi.value.trim()&&SG.hidden)sugShow()});
+qi.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==qi)closeSug()},150));
+SG.addEventListener('mousedown',e=>e.preventDefault());// 候補を押してもフォーカスを外さない
+SG.addEventListener('click',()=>setTimeout(closeSug,0));
+qi.addEventListener('keydown',e=>{
+ if(e.isComposing||e.keyCode===229)return;// 日本語変換の確定 Enter では動かさない
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(SG.hidden){if(qi.value.trim())sugShow();e.preventDefault();return}
+  e.preventDefault();const n=sgItems.length;sgi=e.key==='ArrowDown'?(sgi+1>=n?-1:sgi+1):(sgi<0?n-1:sgi-1);sugMark();return}
+ if(e.key==='Escape'){closeSug();return}
+ if(e.key==='Enter'){const it=sgi>=0&&!SG.hidden?sgItems[sgi]:null;if(it){e.preventDefault();closeSug();location.hash=it.h;return}doSearch()}
+});
+// 検索ボタン：Enter キーと同じ動作
+document.getElementById('qbtn').onclick=doSearch;
+// 上部（スマホでは下部）タブの選択中を黄色にする（見た目のみ）
+function markNav(){const h=location.hash||'#/';const k=h==='#/'||h==='#'?'home':h.startsWith('#/list/0')?'faq':/^#\/(mods|m\/)/.test(h)?'mods':h.startsWith('#/list/7')?'glo':/^#\/(guide|hubs?\b)/.test(h)?'guide':'';document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===k))}
+window.addEventListener('hashchange',markNav);markNav();
+window.addEventListener('hashchange',route);route();
+// 名前の索引と本文リンク用の索引は、最初の画面を出したあと手が空いたときに作っておく（初回表示は遅くしない。使う前に必要になればその場で作る）
+const idle=window.requestIdleCallback||(f=>setTimeout(f,200));
+idle(()=>{names();idle(()=>nameLinkIdx(),{timeout:4000})},{timeout:3000});
+})();
+</script>
+</body></html>
