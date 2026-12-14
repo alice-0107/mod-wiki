@@ -177,6 +177,10 @@ h2.th{display:block;font-size:20px}h2.th em{font:900 20px/1 var(--head);margin-r
 .nlist a:hover{background:#fffbd1}
 details.names .nlist{margin-top:8px}
 .nen{font:700 14px/1.5 var(--mono);letter-spacing:.04em;margin:-6px 0 8px}
+.badge.dup{background:var(--y);font-weight:700}.nmod{font-weight:800;color:#111}.nlist a .bgs{white-space:nowrap}.nlist a .bgs .badge{margin:3px 0 0 4px}
+.dupnote{margin:8px 0;padding:8px 10px;border:2px solid #111;background:#fffbd1}.njump{font-weight:700;white-space:nowrap}
+details.nsec{border:2px solid #111;margin:10px 0;background:#fff}details.nsec.tgt{outline:3px solid var(--y);outline-offset:2px}details.nsec>summary{padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:#f4f4f4;scroll-margin-top:110px}details.nsec[open]>summary{background:var(--y);border-bottom:2px solid #111}
+.nsi{display:inline-flex}.nsen{font:700 13px/1.4 var(--mono);letter-spacing:.03em;color:#111}.nct{margin-left:auto}.nsb{padding:4px 10px 10px}h2.h3{font-size:16px;margin:14px 0 6px}
 .ntab{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:14px}
 .ntab th,.ntab td{border-bottom:1px solid #111;padding:6px 8px;text-align:left;vertical-align:top}
 .ntab th{font:700 11px/1.4 var(--mono);letter-spacing:.15em;border-bottom:3px solid #111}
@@ -362,12 +366,15 @@ function shash(q,o){const p=new URLSearchParams();for(const k of ['src','mod','c
 function go(q,src,mod,o){o=o||{};location.hash=shash(q,{src,mod,cat:o.cat,t:o.t,nt:o.nt})}
 // 2. 名前の索引：names＋Mod の content にだけある名前。初回に使うときに作る（起動時には作らない）
 let NX=null;
+const isNoise=s=>!!s&&(/%s|%d|%\d\$[sd]|\$\{/.test(s)||/^\d+$/.test(s)),PLACE={structure:1,dimension:1},IDNAME=/^[a-z0-9_.\/-]+:[a-z0-9_.\/:-]+$/;
 function names(){
  if(NX)return NX;const t0=performance.now();const L=[],by=new Map(),seen=new Set();
- const add=(ja,en,ty,mod)=>{const k=ja||en;if(!k)return;const e={k,ja,en,ty,mod,l:(ja+'\n'+en).toLowerCase()};L.push(e);seen.add(mod+'\t'+k);
+ // 改善5：%s等の未置換・数字だけの名前は、検索・一覧・自動リンクに出さない（レシピの完成品などから名前ページを直接開く場合のために by には残す）。
+ //   構造物・ディメンションは英語ID（void_fortress 等）で名前ではないので、名前の検索対象から外す（Mod詳細の一覧・「行き先」には残る）
+ const add=(ja,en,ty,mod,nz)=>{const k=ja||en;if(!k)return;const e={k,ja,en,ty,mod,l:(ja+'\n'+en).toLowerCase()};if(!(nz||isNoise(k)||isNoise(en)))L.push(e);seen.add(mod+'\t'+k);
   for(const key of new Set([k.toLowerCase(),en.toLowerCase()]))if(key){let r=by.get(key);if(!r)by.set(key,r=[]);r.push(e)}};
  for(const x of N)add(x[0]||'',x[1]||'',x[2],x[3]);
- for(const k in M.mods)for(const [g,arr] of Object.entries(M.mods[k].content||{}))for(const ja of arr)if(!seen.has(k+'\t'+ja))add(ja,'',CT[g]||CL[g]||g,k);
+ for(const k in M.mods)for(const [g,arr] of Object.entries(M.mods[k].content||{}))if(!PLACE[g])for(const ja of arr)if(!seen.has(k+'\t'+ja)&&!IDNAME.test(ja))add(ja,'',CT[g]||CL[g]||g,k);
  NX={L,by,ms:+(performance.now()-t0).toFixed(1)};return NX}
 function searchNames(terms,ql,ja){
  const out=[];if(!terms.length)return out;
@@ -386,7 +393,10 @@ function searchMods(terms,ql){
   out.push([s+(TSC[k]||0),k])}
  return out.sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
 const nhref=k=>'#/n/'+encodeURIComponent(k);
-function nameRow(e,re){return `<a href="${nhref(e.k)}"><b>${nIcon(e.mod,e.k,20)}${hl(e.k,re)}</b><span class="badge">${esc(e.ty)}</span><small>${e.ja&&e.en?hl(e.en,re)+' · ':''}${esc(modName(e.mod)||e.mod)}</small></a>`}
+// 改善6：同じ名前が複数のModにあるときは「同名 N」のバッジとMod名（太字）を出し、押すとそのModの項目を先頭にして名前ページを開く
+function dupInfo(e){const g=names().by.get(e.k.toLowerCase())||[];return {n:g.length,m:new Set(g.map(x=>x.mod)).size}}
+function nameRow(e,re){const d=dupInfo(e),dup=d.n>1;
+ return `<a href="${nhref(e.k)}${dup?'?m='+encodeURIComponent(e.mod):''}"><b>${nIcon(e.mod,e.k,20)}${hl(e.k,re)}</b><span class="bgs"><span class="badge">${esc(e.ty)}</span>${dup?`<span class="badge dup" title="同じ名前が ${d.n} 件（${d.m} 個のMod）にあります">同名 ${d.n}</span>`:''}</span><small>${e.ja&&e.en?hl(e.en,re)+' · ':''}<span class="${dup?'nmod':''}">${esc(modName(e.mod)||e.mod)}</span></small></a>`}
 function modCard(k){const m=M.mods[k],w=why(k);return `<div class="mcard" data-k="${esc(k)}"><b>${mIcon(k,20)}${esc(m.n)}</b>${catTag(k)} ${tierTag(k)} <span class="msh">${esc(m.sh.slice(0,60))}</span>${w?`<span class="mmeta">${w}</span>`:''}</div>`}
 function catSel(cat,cc){return `<select id="catsel" aria-label="カテゴリで絞り込む"><option value="">カテゴリで絞り込む</option>${Object.entries(M.cats).map(([c,v])=>`<option value="${c}" ${cat===c?'selected':''}>${esc(v[0])}（${(cc[c]||0).toLocaleString()}）</option>`).join('')}</select>`}
 function jaSw(){return `<button class="sw ${jaOnly?'on':''}" id="jaonly" type="button" role="switch" aria-checked="${jaOnly}" title="英語のままの記事・英語名しかない名前を外します"><span>日本語のみ</span><b>${jaOnly?'ON':'OFF'}</b></button>`}
@@ -528,8 +538,8 @@ let NBM=null;
 function itemsOf(k){
  if(!NBM){NBM={};for(const x of N)(NBM[x[3]]=NBM[x[3]]||[]).push(x)}
  const m=M.mods[k],seen=new Set(),out=[];
- for(const x of NBM[k]||[]){const key=x[0]||x[1];if(!key||seen.has(key))continue;seen.add(key);out.push([key,x[0]?x[1]:'',x[2]])}
- for(const [g,arr] of Object.entries(m.content||{}))for(const ja of arr){if(seen.has(ja))continue;seen.add(ja);out.push([ja,'',CT[g]||CL[g]||g])}
+ for(const x of NBM[k]||[]){const key=x[0]||x[1];if(!key||seen.has(key)||isNoise(key)||isNoise(x[1]))continue;seen.add(key);out.push([key,x[0]?x[1]:'',x[2]])}
+ for(const [g,arr] of Object.entries(m.content||{}))for(const ja of arr){if(seen.has(ja)||isNoise(ja))continue;seen.add(ja);out.push([ja,'',CT[g]||CL[g]||g])}
  return out}
 function artList(arr){return `<div class="list ${arr.length>6?'cols':''}">${arr.map(a=>`<a href="#/a/${a[0]}">${esc(a[3])}</a>`).join('')}</div>`}
 const modRel=(l,arr)=>arr&&arr.length?`<div class="kick">${l}</div><div class="chips">${arr.map(x=>`<a class="chip" href="#/m/${encodeURIComponent(x)}">${esc(modName(x)||x)}${TIER[x]?` <small>${TIER[x]==='L'?'LIB':TIER[x]}</small>`:''}</a>`).join('')}</div>`:'';
@@ -581,7 +591,7 @@ function pageMod(k,ch){
   const IL=document.getElementById('il'),IQ=document.getElementById('iq'),IM=document.getElementById('imore'),IS=document.getElementById('ist');const LIM=120;let ty='',shown=0,list=items;
   const low=items.map(x=>(x[0]+' '+x[1]).toLowerCase());
   const draw=more=>{if(!more){const tt=parse(IQ.value);list=items.filter((x,i)=>(!ty||x[2]===ty)&&tt.every(tm=>tm.v.some(v=>low[i].includes(v))));shown=0;IL.innerHTML=''}
-   IL.insertAdjacentHTML('beforeend',list.slice(shown,shown+LIM).map(x=>`<a class="it" href="${nhref(x[0])}">${nIcon(k,x[0],20)}${esc(x[0])}<small>${x[1]?esc(x[1])+' · ':''}${esc(x[2])}</small></a>`).join(''));shown=Math.min(list.length,shown+LIM);
+   IL.insertAdjacentHTML('beforeend',list.slice(shown,shown+LIM).map(x=>`<a class="it" href="${x[2]==='構造物'||x[2]==='ディメンション'?shash(x[0],{}):nhref(x[0])+'?m='+encodeURIComponent(k)}">${nIcon(k,x[0],20)}${esc(x[0])}<small>${x[1]?esc(x[1])+' · ':''}${esc(x[2])}</small></a>`).join(''));shown=Math.min(list.length,shown+LIM);
    IS.textContent=list.length?`${list.length.toLocaleString()} 件中 ${shown.toLocaleString()} 件を表示`:'当てはまる名前はありません';IM.style.display=shown<list.length?'':'none';IM.textContent=`さらに表示（残り ${list.length-shown} 件）`};
   IQ.oninput=()=>draw();IM.onclick=()=>draw(true);
   document.querySelectorAll('#ity [data-t]').forEach(b=>b.onclick=()=>{ty=b.dataset.t;document.querySelectorAll('#ity [data-t]').forEach(x=>x.classList.toggle('on',x===b));draw()});
@@ -621,38 +631,69 @@ function pageGuide(){
  app.innerHTML=`<h1>このパック向けの解説・改善点</h1>`+sec('進め方',pick(/^おすすめの進め方/))+hubs+sec('パック独自の連携',pick(/^パック独自/))+sec('改善点（ゲーム性）',pick(/^改善案（ゲーム性）/))+sec('改善点（軽量化・システム）',pick(/^改善案（軽量化/))+`<h2>レシピ・アイコンの出典</h2><p class="note">レシピは各Modの jar 内のレシピデータ（JSON）から読み取ったものです（${RIX?RIX.total.toLocaleString()+' 件':'データなし'}。読み取りに対応していない種類は載せていません）。アイコンは各Modの jar 内テクスチャ／ロゴを、個人用Wikiの表示目的で使用しています。ブロックは立体ではなく、代表の面（all・side・top などの順）を平面で表示しています。</p>`;
 }
 // 2. 名前ページ：名前 → 種類 → Mod → その名前が出てくる記事（開いたときにだけ記事を走査）
-function pageName(key){
+﻿function nameSections(es){
+ // 改善6：同じ名前の項目を「Mod（＋同じModで英語名が違うもの）」ごとの節に分ける
+ const g=new Map();for(const e of es){let a=g.get(e.mod);if(!a)g.set(e.mod,a=[]);a.push(e)}
+ const secs=[];
+ for(const [mod,arr] of g){const ens=[...new Set(arr.map(e=>e.en.toLowerCase()).filter(Boolean))];
+  if(ens.length<=1){secs.push({mod,es:arr,en:(arr.find(e=>e.en)||{en:''}).en})}
+  else ens.forEach((en,j)=>secs.push({mod,en:arr.find(e=>e.en.toLowerCase()===en).en,es:arr.filter(e=>e.en.toLowerCase()===en||(!e.en&&j===0))}))}
+ secs.forEach(s=>{s.keys=new Set(s.es.map(e=>e.k));s.tys=[...new Set(s.es.map(e=>e.ty))]});
+ return secs}
+// 節ごとの NM（レシピ側の名前表）の番号。同じ名前キーで、名前空間がその Mod のもの。同じModで節が複数ある時は英語名で振り分ける
+function nameSecIdx(secs){
+ const res=secs.map(()=>new Set());
+ secs.forEach((s,si)=>{const ids=(M.mods[s.mod]||{}).ids||[];
+  for(const k of s.keys)for(const i of RC.nmKey.get(k)||[]){const n=RC.NM[i];if(!(ids.includes(n[4])||n[4]===s.mod))continue;
+   const sibs=secs.map((t,j)=>t.mod===s.mod?j:-1).filter(j=>j>=0);let to=si;
+   if(sibs.length>1){const m=sibs.find(j=>secs[j].en&&secs[j].en.toLowerCase()===(n[1]||'').toLowerCase());to=m!=null?m:sibs[0]}
+   res[to].add(i)}});
+ return res}
+function pageName(key,mp){
  const t0=performance.now(),X=names(),es=X.by.get(key.toLowerCase())||[];
  if(!es.length){app.innerHTML=`<div class="box">「${esc(key)}」という名前は見つかりません。 <a class="chip" href="${shash(key,{t:'n'})}">「${esc(key)}」を含む名前を探す</a> <a class="chip" href="${shash(key,{})}">「${esc(key)}」で記事を検索する</a></div>`;window.scrollTo(0,0);return}
- const title=es[0].k,tl=title.toLowerCase();
+ const e0=(mp&&es.find(e=>e.mod===mp))||es[0],title=e0.k,tl=title.toLowerCase();
  const ens=[...new Set(es.map(e=>e.en).filter(x=>x&&x.toLowerCase()!==tl))],jas=[...new Set(es.map(e=>e.ja).filter(x=>x&&x!==title))];
  const vs=[...new Set(es.flatMap(e=>[e.ja,e.en]).filter(Boolean).map(x=>x.toLowerCase()))],mods=new Set(es.map(e=>e.mod)),tys=[...new Set(es.map(e=>e.ty))];
- const hits=[];let cfgN=0;
+ const secs=nameSections(es),multi=secs.length>1;
+ if(multi)secs.sort((a,b)=>((b.mod===mp)-(a.mod===mp))||((TSC[b.mod]||0)-(TSC[a.mod]||0)));
+ const hits=[];let cfgN=0;const pm=mp&&mods.has(mp)?new Set([mp]):mods;
  for(const a of A){let n=0;for(const v of vs)n+=countOcc(a.h,v,20);if(!n)continue;if(a[2]===CFG&&!incCfg){cfgN++;continue}
-  const tt=vs.some(v=>countOcc(a.tl,v,1));hits.push([(tt?40:0)+(mods.has(a[1])?15:0)+PRI[a[2]]+(a[6]?4:0)+Math.min(10,Math.round(3*Math.log2(1+n))),a])}
+  const tt=vs.some(v=>countOcc(a.tl,v,1));hits.push([(tt?40:0)+(pm.has(a[1])?15:0)+PRI[a[2]]+(a[6]?4:0)+Math.min(10,Math.round(3*Math.log2(1+n))),a])}
  hits.sort((x,y)=>y[0]-x[0]);const arts=hits.map(x=>x[1]);
  const terms=[{t:tl,v:vs}],re=hlRe(terms);cur.q=title;
  // 同じModの同じ種類の名前（names の並びで近いもの）
- const e0=es[0],ix=X.L.indexOf(e0),sib=[];
- for(let d=1;d<200&&sib.length<24;d++)for(const j of [ix-d,ix+d]){const e=X.L[j];if(e&&e.mod===e0.mod&&e.ty===e0.ty&&e.k!==title&&!sib.some(x=>x.k===e.k))sib.push(e)}
- const LIM=30;
+ const ix=X.L.indexOf(e0),sib=[];
+ if(ix>=0)for(let d=1;d<200&&sib.length<24;d++)for(const j of [ix-d,ix+d]){const e=X.L[j];if(e&&e.mod===e0.mod&&e.ty===e0.ty&&e.k!==title&&!sib.some(x=>x.k===e.k))sib.push(e)}
+ const LIM=30,OPEN=3;
+ const modCell=e=>M.mods[e.mod]?`<a href="#/m/${encodeURIComponent(e.mod)}"><b>${esc(modName(e.mod))}</b></a> ${catTag(e.mod)}${tierTag(e.mod)}`:esc(e.mod);
+ const secOf=new Map();secs.forEach((s,i)=>s.es.forEach(e=>secOf.set(e,i)));
+ const secHtml=(s,i)=>{const ic=s.es.map(e=>nIcon(e.mod,e.k,24)).find(Boolean)||'',mm=M.mods[s.mod];
+  const open=mp?s.mod===mp:i<OPEN;
+  return `<details class="nsec${mp&&s.mod===mp?' tgt':''}" id="nsec${i}" ${open?'open':''}><summary>${ic?`<span class="nsi">${ic}</span>`:''}<b>${esc(modName(s.mod)||s.mod)}</b> ${mm?catTag(s.mod)+tierTag(s.mod):''}${s.en?`<span class="nsen">${esc(s.en)}</span>`:''}${s.tys.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}<span class="nct mut small" data-ct></span></summary>
+  <div class="nsb"><div class="nsr" data-si="${i}" data-k="${esc(title)}"></div>${mm?`<p class="chips"><a class="chip" href="#/m/${encodeURIComponent(s.mod)}?ch=items">このModの名前一覧</a><a class="chip" href="#/m/${encodeURIComponent(s.mod)}">Modの詳細</a></p>`:''}</div></details>`};
  app.innerHTML=`<div class="crumb"><a href="#/">ホーム</a> ／ 名前ページ ／ ${tys.map(esc).join('・')}</div>
- <div class="box npage"><h1>${es.map(e=>nIcon(e.mod,e.k,32)).find(Boolean)||''}${esc(title)} ${tys.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}</h1>
+ <div class="box npage"><h1>${[e0,...es].map(e=>nIcon(e.mod,e.k,32)).find(Boolean)||''}${esc(title)} ${tys.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}</h1>
  ${ens.length?`<div class="nen">${ens.map(esc).join(' ／ ')}</div>`:''}${jas.length?`<div class="mut small">日本語名：${jas.map(esc).join('、')}</div>`:''}
  <div class="kick">WHAT &amp; WHERE — どのModの何か</div>
- <table class="ntab"><tr><th>種類</th><th>MOD</th><th>英語名</th><th></th></tr>${es.map(e=>`<tr><td><span class="badge">${esc(e.ty)}</span></td><td>${M.mods[e.mod]?`<a href="#/m/${encodeURIComponent(e.mod)}"><b>${esc(modName(e.mod))}</b></a> ${catTag(e.mod)}${tierTag(e.mod)}`:esc(e.mod)}</td><td>${esc(e.en||'—')}</td><td>${M.mods[e.mod]?`<a href="#/m/${encodeURIComponent(e.mod)}?ch=items">このModの名前一覧</a>`:''}</td></tr>`).join('')}</table>
- ${mods.size>1?`<p class="mut small">同じ名前が ${mods.size} 個のModにあります。</p>`:''}</div>
- <div id="nrcp" data-k="${esc(title)}"></div>
+ ${multi?`<p class="dupnote"><b>同じ名前が ${secs.length} 件（${mods.size} 個のMod）にあります。</b>別々の物なので、Modごとの節に分けてレシピを並べています。${mp&&mods.has(mp)?`「${esc(modName(mp)||mp)}」の物を先頭にしています。`:''}</p>`:''}
+ <table class="ntab"><tr><th>種類</th><th>MOD</th><th>英語名</th><th></th></tr>${es.map(e=>`<tr><td><span class="badge">${esc(e.ty)}</span></td><td>${modCell(e)}</td><td>${esc(e.en||'—')}</td><td>${multi?`<a href="#" class="njump" data-si="${secOf.get(e)}">この物の節へ ↓</a> `:''}${M.mods[e.mod]?`<a href="#/m/${encodeURIComponent(e.mod)}?ch=items">このModの名前一覧</a>`:''}</td></tr>`).join('')}</table>
+ ${multi?'':mods.size>1?`<p class="mut small">同じ名前が ${mods.size} 個のModにあります。</p>`:''}</div>
+ ${multi?`<h2><em>${secs.length}</em> Modごとの項目とレシピ</h2><p class="mut small">同じ名前でも別の物です。節の見出しを押すと開閉できます（先頭の ${mp?'指定のMod':OPEN+' 件'}は開いています）。レシピは、その Mod の物として作られる・使われるものだけを載せています。</p><div id="nsecs">${secs.map(secHtml).join('')}<div id="nother"></div></div>`:`<div id="nrcp" data-k="${esc(title)}"></div>`}
  <h2><em>${arts.length.toLocaleString()}</em> この名前が出てくる記事</h2>
- <p class="mut small">タイトル・本文に「${vs.map(esc).join('」「')}」が出てくる記事${cfgN?`。設定ファイルの ${cfgN} 件は外しています（検索の「設定も含める」と同じ）`:''}</p>
+ <p class="mut small">タイトル・本文に「${vs.map(esc).join('」「')}」が出てくる記事${cfgN?`。設定ファイルの ${cfgN} 件は外しています（検索の「設定も含める」と同じ）`:''}${multi?'。記事はModを区別できないため、同名の全Modぶんをまとめて探しています':''}</p>
  ${arts.length?`<div id="rl">${arts.slice(0,LIM).map(a=>resItem(a,terms,re)).join('')}</div>${arts.length>LIM?`<button class="chip more" id="more">さらに表示（残り ${arts.length-LIM} 件）</button>`:''}`:'<div class="box">この名前が出てくる記事はありません（名前の一覧にだけ載っています）。</div>'}
  ${sib.length?`<h2>同じModの${esc(e0.ty)}</h2><div class="chips">${sib.map(e=>`<a class="chip" href="${nhref(e.k)}">${esc(e.k)}</a>`).join('')}</div>`:''}
  <p class="chips" style="margin-top:18px"><a class="chip" href="${shash(title,{})}">「${esc(title)}」で全文検索</a><a class="chip" href="${shash(title,{t:'n'})}">似た名前を探す</a></p>
  <p class="note">名前ページの表示 ${Math.round(performance.now()-t0)}ms</p>`;
- {const rc=document.getElementById('nrcp');if(rc)fillNameRcp(rc,[...new Set(es.map(e=>e.k))])}
+ if(multi){
+  app.querySelectorAll('.njump').forEach(a=>a.onclick=ev=>{ev.preventDefault();const d=document.getElementById('nsec'+a.dataset.si);if(d){d.open=true;d.scrollIntoView()}});
+  fillNameSecs(secs,[...new Set(es.map(e=>e.k))]);
+  if(mp){const d=app.querySelector('.nsec.tgt');if(d)setTimeout(()=>d.scrollIntoView(),0)}
+ }else{const rc=document.getElementById('nrcp');if(rc)fillNameRcp(rc,[...new Set(es.map(e=>e.k))])}
  bindRes();let shown=LIM;const mb=document.getElementById('more');
  if(mb)mb.onclick=()=>{document.getElementById('rl').insertAdjacentHTML('beforeend',arts.slice(shown,shown+LIM).map(a=>resItem(a,terms,re)).join(''));shown+=LIM;bindRes();if(shown>=arts.length)mb.remove();else mb.textContent=`さらに表示（残り ${arts.length-shown} 件）`};
- window.scrollTo(0,0);
+ if(!(multi&&mp))window.scrollTo(0,0);
 }
 // ===== 第4段階：アイコン・レシピ =====
 // アイコン：各Modの jar 内テクスチャ・ロゴを 32×32 に正規化したアトラスと、その索引 data/icons.js。読めなければアイコンなしで表示
@@ -680,14 +721,15 @@ function rcDone(ok){rcQ.splice(0).forEach(f=>{try{f(ok)}catch(e){}})}
 function buildRC(){
  const P=WIKI.RCP||[];if(!P[0]||P.filter(Boolean).length!==P[0].n)throw new Error('recipes incomplete');
  const h=P[0].o,R=[];P.forEach(p=>{for(const r of p.o.R)R.push(r)});
- const NM=h.NM,TG=h.TG,byOut=new Map(),byIn=new Map(),byMod=new Map();
+ const NM=h.NM,TG=h.TG,byOut=new Map(),byIn=new Map(),byMod=new Map(),byOutI=new Map(),byInI=new Map(),nmKey=new Map();// 改善6：byOutI/byInI は NM 番号（=同名でも別の物）ごと、nmKey は名前キー→NM番号
+ NM.forEach((n,i)=>{if(n&&n[2]){let a=nmKey.get(n[2]);if(!a)nmKey.set(n[2],a=[]);a.push(i)}});
  const push=(m,k,v)=>{let a=m.get(k);if(!a)m.set(k,a=[]);if(a[a.length-1]!==v)a.push(v)};
  const refs=s=>!s?[]:typeof s==='number'?[s]:[].concat(s.r);
  R.forEach((r,ri)=>{push(byMod,r[1],ri);
-  for(const o of r[3]){const n=NM[o[0]];if(n&&n[2])push(byOut,n[2],ri)}
+  for(const o of r[3]){const n=NM[o[0]];if(n&&n[2]){push(byOut,n[2],ri);push(byOutI,o[0],ri)}}
   const ins=r[4].slice();if(r[5])for(const c of r[5].slice(2))ins.push(c);if(r[6]&&r[6].steps)for(const s of r[6].steps)for(const c of s.i)ins.push(c);
-  for(const s of ins)for(const x of refs(s))for(const y of TG[x]||[x]){const n=NM[y];if(n&&n[2])push(byIn,n[2],ri)}});
- RC={T:h.T,I:h.I,NM,TG,MD:h.MD,R,byOut,byIn,byMod};WIKI.RCP=null}
+  for(const s of ins)for(const x of refs(s))for(const y of TG[x]||[x]){const n=NM[y];if(n&&n[2]){push(byIn,n[2],ri);push(byInI,y,ri)}}});
+ RC={T:h.T,I:h.I,NM,TG,MD:h.MD,R,byOut,byIn,byMod,byOutI,byInI,nmKey};WIKI.RCP=null}
 const RROLE={template:'鍛冶型',base:'ベース',addition:'追加素材',reagent:'中央',pedestal:'台座',catalyst:'触媒',tool:'道具',container:'容器',activation:'起動',extra:'追加',top:'上',bottom:'下'};
 const ABIL={axe:'斧',pickaxe:'ツルハシ',shovel:'シャベル',hoe:'クワ',shears:'ハサミ',sword:'剣'};
 const pct=p=>(Math.round(p*1000)/10)+'%';
@@ -724,23 +766,45 @@ function rCard(ri){const r=RC.R[ri],T=RC.T[r[0]],g=r[5]||0,x=r[6]||0;
  <div class="rbody">${gh?gh[0]:ins}${steps?`<div>${steps}</div>`:''}<span class="rarr">→</span><div class="rout">${outs}</div></div>${gh?gh[1]:''}${xHtml(x)}</div>`}
 const GORD={craft:0,grid:1,cook:2,cut:3,smith:4,ped:5,proc:6,seq:7};
 const rSort=a=>a.slice().sort((p,q)=>(GORD[RC.T[RC.R[p][0]][2]]??9)-(GORD[RC.T[RC.R[q][0]][2]]??9)||p-q);
-const RSRC=`<p class="rsrc">レシピは各Modの jar 内のレシピデータ（JSON）から読み取ったものです（KubeJS・データパックによる変更はこのパックにはありません）。読み取りに対応していない種類のレシピは載っていません。アイコンは各Modの jar 内テクスチャ／ロゴを、個人用Wikiの表示目的で使用しています。</p>`;
+const RSRC=`<p class="rsrc">レシピは各Modの jar 内のレシピデータ（JSON）から読み取ったものです（このパックのKubeJS・データパックにレシピを変更・追加するものはありません。KubeJSによる調整はレシピ以外で、たとえば種族「ヴァンパイア」が食べられる物のタグ kubejs/data/neoorigins/tags/item/vampire_foods.json があります）。読み取りに対応していない種類のレシピは載っていません。アイコンは各Modの jar 内テクスチャ／ロゴを、個人用Wikiの表示目的で使用しています。</p>`;
 // 名前ページの「作り方」「材料として使う」。データが届く前は「読み込み中」、何も無ければ章ごと出さない
-function fillNameRcp(el,keys){
- if(!RC){if(rcSt===3){el.innerHTML='';return}el.innerHTML='<p class="mut small">レシピを読み込んでいます…</p>';const tok=el.dataset.k;
-  loadRC(ok=>{const e2=document.getElementById('nrcp');if(e2&&e2.dataset.k===tok){if(ok)fillNameRcp(e2,keys);else e2.innerHTML=''}});return}
+﻿function fillNameRcp(el,keys,part){
+ if(!RC){if(rcSt===3){el.innerHTML='';return}el.innerHTML='<p class="mut small">レシピを読み込んでいます…</p>';
+  loadRC(ok=>{if(el.isConnected){if(ok)fillNameRcp(el,keys,part);else el.innerHTML=''}});return}
  // 作り方：そのアイテムが「主な完成品（1つ目）」のレシピを先に、副産物・確率で出るものを後に
- const ks=new Set(keys),main=ri=>{const o=RC.R[ri][3][0],n=o&&RC.NM[o[0]];return n&&ks.has(n[2])&&o[2]==null?0:1};
- const make=rSort([...new Set(keys.flatMap(k=>RC.byOut.get(k)||[]))]).sort((p,q)=>main(p)-main(q)),use=[...new Set(keys.flatMap(k=>RC.byIn.get(k)||[]))];
- let h='';const LM=8;
- if(make.length)h+=`<h2><em>${make.length.toLocaleString()}</em> 作り方</h2><div class="rcps" id="rmk">${make.slice(0,LM).map(rCard).join('')}</div>${make.length>LM?`<button class="chip more rmore" id="rmkm" type="button">さらに表示（残り ${make.length-LM} 件）</button>`:''}`;
+ // part（改善6）：同名の節ごとに分ける時。{idx:その節の名前に当たる NM の番号の集合} または {mk,us:レシピ番号の配列}
+ let make,use,main;
+ if(part){const I=part.idx;
+  make=part.mk||[...new Set([...I].flatMap(i=>RC.byOutI.get(i)||[]))];use=part.us||[...new Set([...I].flatMap(i=>RC.byInI.get(i)||[]))];
+  main=I?ri=>{const o=RC.R[ri][3][0];return o&&I.has(o[0])&&o[2]==null?0:1}:()=>1;make=rSort(make).sort((p,q)=>main(p)-main(q))}
+ else{const ks=new Set(keys);main=ri=>{const o=RC.R[ri][3][0],n=o&&RC.NM[o[0]];return n&&ks.has(n[2])&&o[2]==null?0:1};
+  make=rSort([...new Set(keys.flatMap(k=>RC.byOut.get(k)||[]))]).sort((p,q)=>main(p)-main(q));use=[...new Set(keys.flatMap(k=>RC.byIn.get(k)||[]))]}
+ let h='';const LM=part?4:8;
+ if(make.length)h+=`<h2${part?' class="h3"':''}><em>${make.length.toLocaleString()}</em> 作り方</h2><div class="rcps rmk">${make.slice(0,LM).map(rCard).join('')}</div>${make.length>LM?`<button class="chip more rmore rmkm" type="button">さらに表示（残り ${make.length-LM} 件）</button>`:''}`;
+ let arr=[];const LU=60;
  if(use.length){const outs=new Map();for(const ri of use){const o=RC.R[ri][3][0];if(!o)continue;const L=rLabel(o[0]),k=L.h||L.id;const v=outs.get(k);if(v)v.n++;else outs.set(k,{i:o[0],n:1,t:RC.T[RC.R[ri][0]][1]})}
-  const arr=[...outs.values()],LU=60;
-  h+=`<h2><em>${use.length.toLocaleString()}</em> 材料として使う</h2><p class="mut small">このアイテムを材料に使うレシピ ${use.length.toLocaleString()} 件（タグ指定の材料も含む）。できあがる物 ${arr.length.toLocaleString()} 種${arr.length>LU?`のうち ${LU} 種を表示`:''}。押すとその名前ページ（作り方）を開きます。</p><div class="rout" id="ruse">${arr.slice(0,LU).map(x=>rChip(x.i,0,` <small class="mut">${esc(x.t)}</small>`)).join('')}</div>${arr.length>LU?`<button class="chip more rmore" id="rusem" type="button">すべて表示（${arr.length} 種）</button>`:''}`;
-  el._use=arr}
- el.innerHTML=h?h+RSRC:'';
- let shown=LM;const mb=document.getElementById('rmkm');if(mb)mb.onclick=()=>{document.getElementById('rmk').insertAdjacentHTML('beforeend',make.slice(shown,shown+LM*2).map(rCard).join(''));shown+=LM*2;if(shown>=make.length)mb.remove();else mb.textContent=`さらに表示（残り ${make.length-shown} 件）`};
- const ub=document.getElementById('rusem');if(ub)ub.onclick=()=>{document.getElementById('ruse').innerHTML=el._use.map(x=>rChip(x.i,0,` <small class="mut">${esc(x.t)}</small>`)).join('');ub.remove()}}
+  arr=[...outs.values()];
+  h+=`<h2${part?' class="h3"':''}><em>${use.length.toLocaleString()}</em> 材料として使う</h2><p class="mut small">このアイテムを材料に使うレシピ ${use.length.toLocaleString()} 件（タグ指定の材料も含む）。できあがる物 ${arr.length.toLocaleString()} 種${arr.length>LU?`のうち ${LU} 種を表示`:''}。押すとその名前ページ（作り方）を開きます。</p><div class="rout ruse">${arr.slice(0,LU).map(x=>rChip(x.i,0,` <small class="mut">${esc(x.t)}</small>`)).join('')}</div>${arr.length>LU?`<button class="chip more rmore rusem" type="button">すべて表示（${arr.length} 種）</button>`:''}`}
+ el.innerHTML=h?h+(part?'':RSRC):(part?'<p class="mut small">この Mod の物としてのレシピは、読み取れた範囲では見つかりませんでした。</p>':'');
+ let shown=LM;const mb=el.querySelector('.rmkm');if(mb)mb.onclick=()=>{el.querySelector('.rmk').insertAdjacentHTML('beforeend',make.slice(shown,shown+LM*2).map(rCard).join(''));shown+=LM*2;if(shown>=make.length)mb.remove();else mb.textContent=`さらに表示（残り ${make.length-shown} 件）`};
+ const ub=el.querySelector('.rusem');if(ub)ub.onclick=()=>{el.querySelector('.ruse').innerHTML=arr.map(x=>rChip(x.i,0,` <small class="mut">${esc(x.t)}</small>`)).join('');ub.remove()};
+ return {make:make.length,use:use.length}}
+// 改善6：同名が複数あるときの名前ページ。節（Mod）ごとに、その Mod の物としての作り方・材料を分けて出す。
+//   どの節にも当てはめられなかったレシピ（Modを特定できないタグ名の材料など）は最後にまとめる
+function fillNameSecs(secs,keys){
+ const box=document.getElementById('nsecs');
+ if(!RC){if(rcSt===3){app.querySelectorAll('.nsr').forEach(e=>e.innerHTML='');return}app.querySelectorAll('.nsr').forEach(e=>e.innerHTML='<p class="mut small">レシピを読み込んでいます…</p>');
+  loadRC(ok=>{if(box&&box.isConnected){if(ok)fillNameSecs(secs,keys);else app.querySelectorAll('.nsr').forEach(e=>e.innerHTML='')}});return}
+ const idx=nameSecIdx(secs),got=new Set();let any=0;
+ secs.forEach((s,i)=>{const el=document.querySelector('.nsr[data-si="'+i+'"]');if(!el)return;
+  const mk=[...new Set([...idx[i]].flatMap(j=>RC.byOutI.get(j)||[]))],us=[...new Set([...idx[i]].flatMap(j=>RC.byInI.get(j)||[]))];mk.forEach(r=>got.add(r));us.forEach(r=>got.add(r));
+  const c=fillNameRcp(el,keys,{idx:idx[i],mk,us});any+=c.make+c.use;
+  const ct=el.closest('details').querySelector('[data-ct]');if(ct)ct.textContent=c.make||c.use?`作り方 ${c.make} ／ 材料 ${c.use}`:'レシピなし'});
+ const om=keys.flatMap(k=>RC.byOut.get(k)||[]).filter(r=>!got.has(r)),ou=keys.flatMap(k=>RC.byIn.get(k)||[]).filter(r=>!got.has(r));
+ const ot=document.getElementById('nother');
+ if(ot&&(om.length||ou.length)){ot.innerHTML=`<details class="nsec"><summary><b>どの Mod の物か特定できないレシピ</b><span class="nct mut small">作り方 ${new Set(om).size} ／ 材料 ${new Set(ou).size}</span></summary><div class="nsb"><p class="mut small">材料の指定がタグ（同じ名前でまとめた分類）で、Modを決められなかったものなど。</p><div class="nsr"></div></div></details>`;
+  fillNameRcp(ot.querySelector('.nsr'),keys,{mk:rSort([...new Set(om)]),us:[...new Set(ou)]});any+=1}
+ if(any&&box)box.insertAdjacentHTML('afterend',RSRC)}
 // Mod詳細の「レシピ」章：種類別の件数（起動時の小さい索引）＋完成品の一覧（本体が届いてから）
 function fillModRcp(el,k){
  if(!RC){if(rcSt===3){el.innerHTML='<p class="mut small">レシピの本体データを読み込めませんでした。</p>';return}el.innerHTML='<p class="mut small">完成品の一覧を読み込んでいます…</p>';
@@ -814,7 +878,7 @@ function route(){
  let m;
  if((m=p.match(/^\/s\/(.*)$/))){const q=m[1];if(!q.trim()&&params.get('src')!=null){pageList(+params.get('src'));return}pageSearch(q,params.get('src')||'',params.get('mod')||'',{cat:params.get('cat')||'',t:params.get('t')||'',nt:params.get('nt')||''});return}
  if((m=p.match(/^\/a\/(\d+)$/))){pageArticle(m[1],params.get('q')||'',params.get('sec'));return}
- if((m=p.match(/^\/n\/(.+)$/))){pageName(m[1]);return}
+ if((m=p.match(/^\/n\/(.+)$/))){pageName(m[1],params.get('m')||'');return}
  if((m=p.match(/^\/m\/(.+)$/))){pageMod(m[1],params.get('ch')||'');return}
  if((m=p.match(/^\/mods\/?(.*)$/))){pageMods(m[1]);return}
  if((m=p.match(/^\/list\/(\d+)$/))){pageList(+m[1]);return}
