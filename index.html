@@ -13,6 +13,12 @@ header.top{position:sticky;top:0;z-index:10;background:#fff;border-top:6px solid
 .logo{font:900 22px/1 var(--head);letter-spacing:-.04em;color:#111;text-decoration:none;white-space:nowrap}
 .logo small{display:block;font:700 9px/1.4 var(--mono);letter-spacing:.22em;margin-top:3px}
 .logo:hover{background:none}
+/* 戻るボタン（ひとつ前のページへ）：四角・黒枠・太字。押せる大きさは 44px 以上 */
+.back{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 14px 0 10px;border:2px solid #111;border-radius:0;background:#fff;color:#111;font-family:inherit;font-weight:800;font-size:14px;line-height:1;letter-spacing:.06em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.back b{font:900 20px/1 var(--head);letter-spacing:0}
+.back:hover,.back:active{background:var(--y)}
+.back:focus-visible{outline:3px solid #111;outline-offset:2px;background:var(--y)}
+.back[hidden]{display:none}
 .sbox{flex:1;min-width:260px;display:flex}
 #q{flex:1;min-width:0;padding:9px 12px;font-size:16px;border:2px solid #111;border-right:0;border-radius:0;background:#fff;color:#111;font-family:inherit}
 #q:focus{outline:none;box-shadow:inset 0 -4px 0 var(--y)}
@@ -242,6 +248,7 @@ a.rch:hover{background:var(--y)}
 </style>
 </head><body>
 <header class="top"><div class="bar">
+<button class="back" id="back" type="button" aria-label="ひとつ前のページに戻る" title="ひとつ前のページに戻る" hidden><b aria-hidden="true">←</b>戻る</button>
 <a class="logo" href="#/">MOD INDEX<small>MINECRAFT_TROJAN</small></a>
 <div class="sbox"><input id="q" type="search" placeholder="何でも検索（例：魔法 始め方／マナ 共有／ME チャンネル）" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><button class="sbtn" id="qbtn" type="button">検索</button><div id="sug" class="sug" role="listbox" aria-label="検索候補" hidden></div></div>
 <nav class="nav"><a href="#/" data-nav="home">ホーム</a><a href="#/list/0" data-nav="faq">よくある質問</a><a href="#/mods" data-nav="mods">Mod一覧</a><a href="#/list/7" data-nav="glo">用語集</a><a href="#/guide" data-nav="guide">解説・改善点</a></nav>
@@ -865,8 +872,35 @@ qi.addEventListener('keydown',e=>{
 document.getElementById('qbtn').onclick=doSearch;
 // 上部（スマホでは下部）タブの選択中を黄色にする（見た目のみ）
 function markNav(){const h=location.hash||'#/';const k=h==='#/'||h==='#'?'home':h.startsWith('#/list/0')?'faq':/^#\/(mods|m\/)/.test(h)?'mods':h.startsWith('#/list/7')?'glo':/^#\/(guide|hubs?\b)/.test(h)?'guide':'';document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===k))}
-window.addEventListener('hashchange',markNav);markNav();
-window.addEventListener('hashchange',route);route();
+// 15. 戻るボタンと履歴：ページ移動はハッシュの変更なのでブラウザの履歴に1件ずつ積まれる（ブラウザの戻る・スワイプもそのまま効く）。
+// 履歴の各項目に {wk, d:このサイト内で何ページ目か, k:鍵} を付ける。戻るボタンは d>0 なら history.back()（ブラウザの戻ると同じ動き）、
+// d=0（直接開いた・履歴の先頭）ならホーム（#/）へ。離れるときのスクロール位置を鍵ごとに覚え、戻る／進むで来たときに戻す
+const BK=document.getElementById('back');
+try{history.scrollRestoration='manual'}catch(e){}// ブラウザ任せだと描き直す前に位置を戻してずれるので、自分で戻す
+let hkN=0;const hkNew=()=>Date.now().toString(36)+'.'+(++hkN);
+const SCK='wiki.scroll';let scr={};try{scr=JSON.parse(sessionStorage.getItem(SCK)||'{}')||{}}catch(e){}
+function scrSave(){try{const ks=Object.keys(scr);if(ks.length>400)ks.slice(0,ks.length-400).forEach(k=>delete scr[k]);sessionStorage.setItem(SCK,JSON.stringify(scr))}catch(e){}}
+const hsOk=s=>!!s&&s.wk===1&&typeof s.k==='string';
+let curH=hsOk(history.state)?history.state:null;const reload=!!curH;
+if(!curH){curH={wk:1,d:0,k:hkNew()};try{history.replaceState(curH,'')}catch(e){}}
+// 位置を戻す：レシピなど後から読み込まれて高さが伸びるページもあるので、届くまで少し待つ（最大4秒。その間に利用者がスクロール等をしたらやめる）
+let rsT=0;const rsStop=()=>{if(rsT){clearInterval(rsT);rsT=0}};
+['wheel','touchstart','keydown','mousedown'].forEach(t=>addEventListener(t,rsStop,{passive:true,capture:true}));
+function scrRestore(y){rsStop();y=Math.max(0,Math.round(+y||0));window.scrollTo(0,y);if(Math.abs(scrollY-y)<2)return;
+ const t0=Date.now();rsT=setInterval(()=>{window.scrollTo(0,y);if(Math.abs(scrollY-y)<2||Date.now()-t0>4000)rsStop()},100)}
+const isHome=()=>{const h=location.hash;return h===''||h==='#'||h==='#/'};
+function upBack(){BK.hidden=isHome()}
+BK.onclick=()=>{if(curH.d>0)history.back();else location.hash='#/'};
+function onNav(){
+ rsStop();scr[curH.k]=Math.round(scrollY);// 離れるページの位置
+ const st=history.state,trav=hsOk(st);// 戻る／進むで来た項目には印が付いている。新しく積まれた項目は印なし
+ if(trav)curH=st;else{curH={wk:1,d:curH.d+1,k:hkNew()};try{history.replaceState(curH,'')}catch(e){}}
+ scrSave();markNav();route();upBack();
+ if(trav)scrRestore(scr[curH.k]);
+}
+window.addEventListener('hashchange',onNav);
+addEventListener('pagehide',()=>{scr[curH.k]=Math.round(scrollY);scrSave()});// 外部へ移る・再読み込みのとき
+markNav();route();upBack();if(reload&&scr[curH.k]>0)scrRestore(scr[curH.k]);
 // 名前の索引と本文リンク用の索引は、最初の画面を出したあと手が空いたときに作っておく（初回表示は遅くしない。使う前に必要になればその場で作る）
 const idle=window.requestIdleCallback||(f=>setTimeout(f,200));
 idle(()=>{names();idle(()=>{nameLinkIdx();idle(()=>loadRC(),{timeout:8000})},{timeout:4000})},{timeout:3000});
