@@ -254,7 +254,7 @@ a.rch:hover{background:var(--y)}
 <header class="top"><div class="bar">
 <button class="back" id="back" type="button" aria-label="ひとつ前のページに戻る" title="ひとつ前のページに戻る" hidden><b aria-hidden="true">←</b>戻る</button>
 <a class="logo" href="#/">MOD INDEX<small>MINECRAFT_TROJAN</small></a>
-<div class="sbox"><input id="q" type="search" placeholder="何でも検索（例：魔法 始め方／マナ 共有／ME チャンネル）" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><button class="sbtn" id="qbtn" type="button">検索</button><div id="sug" class="sug" role="listbox" aria-label="検索候補" hidden></div></div>
+<div class="sbox"><input id="q" type="search" placeholder="何でも検索（例：魔法 始め方／マナ 共有／ボス 場所）" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><button class="sbtn" id="qbtn" type="button">検索</button><div id="sug" class="sug" role="listbox" aria-label="検索候補" hidden></div></div>
 <nav class="nav"><a href="#/" data-nav="home">ホーム</a><a href="#/list/0" data-nav="faq">よくある質問</a><a href="#/mods" data-nav="mods">Mod一覧</a><a href="#/list/7" data-nav="glo">用語集</a><a href="#/guide" data-nav="guide">解説・改善点</a></nav>
 </div></header>
 <main id="app"><div id="loading">データを読み込んでいます…</div></main>
@@ -348,6 +348,7 @@ function resItem(a,terms,re,inGrp){const sh=secHits(a,terms),sq=cur.q?'&q='+enco
 function bindRes(){app.querySelectorAll('.res').forEach(e=>e.onclick=()=>{location.hash='#/a/'+e.dataset.id+(cur.q?'?q='+encodeURIComponent(cur.q):'')})}
 let cur={q:''};
 const CFG=SRC.indexOf('設定ファイル');
+const isCfgA=a=>a[2]===CFG&&!/^設定ファイルの説明：/.test(a[3]);// 「設定ファイルの説明：…」（Modごとの役割まとめ）は検索から外さない
 // 9. 設定ファイルの記事は「すべて」での検索から既定で外す。「設定も含める」スイッチで出す（選択はブラウザに記憶）
 let incCfg=false;try{incCfg=localStorage.getItem('wiki.incCfg')==='1'}catch(e){}
 // 10. 検索結果の並べ方：Mod別に束ねる（既定）／関連度順
@@ -409,11 +410,11 @@ function pageSearch(q,src,mod,o){
  const sn=src===''?-1:+src;
  // 記事：日本語のみ → カテゴリ → 出典 → 設定トグル → Mod の順にかける（何も選ばなければ第1段階と同じ結果）
  const r0=jaOnly?all.res.filter(a=>a[6]):all.res;
- const acc={};r0.forEach(a=>{if((sn<0||a[2]===sn)&&!(sn<0&&!incCfg&&a[2]===CFG)){const c=catOf(a);if(c)acc[c]=(acc[c]||0)+1}});
+ const acc={};r0.forEach(a=>{if((sn<0||a[2]===sn)&&!(sn<0&&!incCfg&&isCfgA(a))){const c=catOf(a);if(c)acc[c]=(acc[c]||0)+1}});
  const r1=cat?r0.filter(a=>catOf(a)===cat):r0;
  const cnt={};r1.forEach(a=>cnt[a[2]]=(cnt[a[2]]||0)+1);
  let res=r1.filter(a=>sn<0||a[2]===sn);
- let hidN=0;if(sn<0&&!incCfg){const n0=res.length;res=res.filter(a=>a[2]!==CFG);hidN=n0-res.length}
+ let hidN=0;if(sn<0&&!incCfg){const n0=res.length;res=res.filter(a=>!isCfgA(a));hidN=n0-res.length}
  const pool=res;if(mod)res=res.filter(a=>a[1]===mod);
  // 名前・Mod
  const nm0=searchNames(terms,ql,jaOnly),ncc={};nm0.forEach(e=>{const m=M.mods[e.mod];if(m)ncc[m.cat]=(ncc[m.cat]||0)+1});
@@ -498,11 +499,13 @@ function linkify(s,re,ctx){
    ctx.nused.add(t);ctx.nn++;out+=hl(s.slice(last,i),re)+`<a class="nl" href="${nhref(key)}" title="名前ページへ（どのModの何か）">${hl(s.substr(i,L),re)}</a>`;i+=L-1;last=i+1;break}}
  return out+hl(s.slice(last),re)}
 function fmtBody(a,re){
- if(a[7])return `<pre>${hl(a[5],re)}</pre>`;
+ if(a[7]){const k=a[5].indexOf('\n▮▮\n');if(k<0)return `<pre>${hl(a[5],re)}</pre>`;return fmtText(a,re,a[5].slice(0,k))+`<pre>${hl(a[5].slice(k+4),re)}</pre>`}
+ return fmtText(a,re,a[5])}
+function fmtText(a,re,txt){
  const LINK=a[2]!==CFG&&WIKI.L;let sn=-1;
  const ctx=LINK?{used:new Set(),self:g=>(g[0]==='m'&&g.slice(1)===a[1])||g==='a'+a[0]||g==='a'+a[0]+'.'+sn,nl:nameLinkIdx(),nused:new Set(),nn:0,mod:a[1],tl:a.tl}:null;
  const out=[];let ul=[];const fl=()=>{if(ul.length){out.push('<ul>'+ul.map(x=>'<li>'+x+'</li>').join('')+'</ul>');ul=[]}};
- for(const line of a[5].split('\n')){
+ for(const line of txt.split('\n')){
   const l=line.trim();
   if(/^◈ /.test(l)){fl();sn++;if(ctx)ctx.used=new Set();out.push(`<h3 class="sec" id="sec${sn}">${hl(l.slice(2),re)}</h3>`)}
   else if(/^■/.test(l)){fl();out.push('<h3>'+hl(l.replace(/^■\s*/,''),re)+'</h3>')}
@@ -531,7 +534,7 @@ function pageArticle(id,q,sec){
  window.scrollTo(0,0);
  if(q){const mk=app.querySelector('.art p mark,.art li mark,.art h3 mark,.art h4 mark,.art pre mark');if(mk&&mk.getBoundingClientRect().top>innerHeight*.8)mk.scrollIntoView({block:'center'})}
 }
-const CL={spell:'呪文',glyph:'グリフ',origin:'オリジン',entity:'モブ・エンティティ',biome:'バイオーム',trait:'特性',effect:'効果',enchantment:'エンチャント',item:'アイテム',block:'ブロック',structure:'構造物',dimension:'ディメンション'};
+const CL={spell:'呪文',glyph:'グリフ',entity:'モブ・エンティティ',biome:'バイオーム',trait:'特性',effect:'効果',enchantment:'エンチャント',item:'アイテム',block:'ブロック',structure:'構造物',dimension:'ディメンション'};
 // 1. 主要アイテム・ブロック：names（日本語・英語・種類）を基本に、content にだけある名前を足す
 const CT={item:'アイテム',block:'ブロック',entity:'モブ',effect:'効果',enchantment:'エンチャント',biome:'バイオーム',spell:'呪文'};
 let NBM=null;
@@ -578,7 +581,7 @@ function pageMod(k,ch){
  const rx=RIX&&RIX.mods[k];
  if(rx)B.rcp=`<div class="mmeta">このModの jar に入っているレシピのうち、読み取れたもの ${rx.n.toLocaleString()} 件（種類別）。種類を押すと完成品を絞り込みます。</div><div class="chips" id="rty"><button class="chip on" type="button" data-t="">すべて <small>${rx.n.toLocaleString()}</small></button>${Object.entries(rx.t).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<button class="chip" type="button" data-t="${esc(t)}">${esc(t)} <small>${n.toLocaleString()}</small></button>`).join('')}</div><div id="mrcp" data-k="${esc(k)}"></div>`+RSRC;
  if(nArt)B.arts=`<input id="mq" class="fin" type="search" placeholder="このModの記事を絞り込む" autocomplete="off"><div id="ml">${Object.entries(groups).sort((x,y)=>x[0]-y[0]).map(([s,arr])=>`<h3>${esc(SRC[s])}（${arr.length}）</h3><div class="list cols">${arr.map(a=>`<a href="#/a/${a[0]}" data-h="${esc(a.h.slice(0,4000))}">${esc(a[3])}</a>`).join('')}</div>`).join('')}</div>`;
- if(cfg.length)B.cfg=`<p class="mut small">サーバーの設定ファイルの中身（${cfg.length} 件）。数値の調整を確かめたいときに。</p>`+(cfg.length>12?`<details class="cfgd"><summary>設定ファイルの記事 ${cfg.length} 件を表示</summary>${artList(cfg)}</details>`:artList(cfg));
+ if(cfg.length){const cs=cfg.filter(a=>/^設定ファイルの説明：/.test(a[3])),cr=cfg.filter(a=>!/^設定ファイルの説明：/.test(a[3]));B.cfg=(cs.length?`<p><b>何の設定が書いてあるか：</b></p>${artList(cs)}`:'')+`<p class="mut small">サーバーの設定ファイルの中身（${cr.length} 件）。各記事の先頭に「このファイルの役割」を付けています。数値の調整を確かめたいときに。</p>`+(cr.length>12?`<details class="cfgd"><summary>設定ファイルの記事 ${cr.length} 件を表示</summary>${artList(cr)}</details>`:artList(cr))}
  B.url=m.url?`<p><a class="ext" href="${esc(m.url)}" target="_blank" rel="noopener">公式ページを開く ↗</a> <span class="mmeta">${esc(m.url)}</span></p>`+(m.us?`<p class="mut small">リンクの出典：${esc(m.us)}</p>`:'')+`<p class="mut small">外部のサイトです。インターネットにつながっていないと開けません（このWiki自体はオフラインで読めます）。</p>`:`<p class="mut small">確認できた公式ページはありません（jar内の記載・Modrinth のファイル照合のどちらでも確認できなかったため、推測のURLは載せていません）。</p>`;
  const keys=Object.keys(S).filter(x=>B[x]);
  const ttl=x=>x==='rcp'?`${S[x][1]}（${rx.n.toLocaleString()}件）`:x==='arts'?`${S[x][1]}（${nArt}件）`:x==='cfg'?`${S[x][1]}（${cfg.length}件）`:S[x][1];
@@ -602,12 +605,13 @@ function pageMod(k,ch){
 }
 // 18. Mod一覧：ティア（S→A→B）ごとに分け、主要Modを上に。ライブラリは最後に別枠
 function pageMods(cat){
- const ks=Object.keys(M.mods).sort((a,b)=>M.mods[a].n.localeCompare(M.mods[b].n,'en',{sensitivity:'base'}));
+ const ksAll=Object.keys(M.mods).sort((a,b)=>M.mods[a].n.localeCompare(M.mods[b].n,'en',{sensitivity:'base'}));
+ const ks=ksAll;
  const cnt={};ks.forEach(k=>cnt[M.mods[k].cat]=(cnt[M.mods[k].cat]||0)+1);
  const tc={};ks.forEach(k=>tc[TIER[k]]=(tc[TIER[k]]||0)+1);
  const sel=ks.filter(k=>!cat||M.mods[k].cat===cat);
  const card=modCard;
- let h=`<div class="ixh"><h1>MOD<br>LIST</h1><div class="q">Mod一覧 — ${ks.length}件（S ${tc.S||0} ／ A ${tc.A||0} ／ B ${tc.B||0} ／ ライブラリ ${tc.L||0}）</div></div><div class="chips"><a class="chip ${!cat?'on':''}" href="#/mods">すべて</a>${Object.entries(M.cats).map(([c,v])=>`<a class="chip ${cat===c?'on':''}" href="#/mods/${c}">${esc(v[0])} <small>${cnt[c]||0}</small></a>`).join('')}</div>
+ let h=`<div class="ixh"><h1>MOD<br>LIST</h1><div class="q">Mod一覧 — 現行 ${ks.length}件（S ${tc.S||0} ／ A ${tc.A||0} ／ B ${tc.B||0} ／ ライブラリ ${tc.L||0}）</div></div><div class="chips"><a class="chip ${!cat?'on':''}" href="#/mods">すべて</a>${Object.entries(M.cats).map(([c,v])=>`<a class="chip ${cat===c?'on':''}" href="#/mods/${c}">${esc(v[0])} <small>${cnt[c]||0}</small></a>`).join('')}</div>
  <details class="note tierd"><summary>並び順とティアの決め方</summary>影響度の点数＝中身（アイテム・ブロック等）の数（400以上:3点／100以上:2点／20以上:1点）＋レシピ数（1000以上:3／200以上:2／30以上:1）＋このModを前提にしているModの数（5以上:3／2以上:2／1:1）＋カテゴリ（魔法・技術・装備・モブ・システム:1）。7点以上を S、4点以上を A、それ未満を B とし、カテゴリが「ライブラリ（前提Mod）」のものは最後にまとめています。同じティアの中は点数の高い順、同点は名前順。</details>`;
  for(const t of ['S','A','B','L']){
   const arr=sel.filter(k=>TIER[k]===t).sort((a,b)=>t==='L'?M.mods[b].ub.length-M.mods[a].ub.length:TSC[b]-TSC[a]);
@@ -658,7 +662,7 @@ function pageName(key,mp){
  const secs=nameSections(es),multi=secs.length>1;
  if(multi)secs.sort((a,b)=>((b.mod===mp)-(a.mod===mp))||((TSC[b.mod]||0)-(TSC[a.mod]||0)));
  const hits=[];let cfgN=0;const pm=mp&&mods.has(mp)?new Set([mp]):mods;
- for(const a of A){let n=0;for(const v of vs)n+=countOcc(a.h,v,20);if(!n)continue;if(a[2]===CFG&&!incCfg){cfgN++;continue}
+ for(const a of A){let n=0;for(const v of vs)n+=countOcc(a.h,v,20);if(!n)continue;if(isCfgA(a)&&!incCfg){cfgN++;continue}
   const tt=vs.some(v=>countOcc(a.tl,v,1));hits.push([(tt?40:0)+(pm.has(a[1])?15:0)+PRI[a[2]]+(a[6]?4:0)+Math.min(10,Math.round(3*Math.log2(1+n))),a])}
  hits.sort((x,y)=>y[0]-x[0]);const arts=hits.map(x=>x[1]);
  const terms=[{t:tl,v:vs}],re=hlRe(terms);cur.q=title;
@@ -766,7 +770,7 @@ function rCard(ri){const r=RC.R[ri],T=RC.T[r[0]],g=r[5]||0,x=r[6]||0;
  <div class="rbody">${gh?gh[0]:ins}${steps?`<div>${steps}</div>`:''}<span class="rarr">→</span><div class="rout">${outs}</div></div>${gh?gh[1]:''}${xHtml(x)}</div>`}
 const GORD={craft:0,grid:1,cook:2,cut:3,smith:4,ped:5,proc:6,seq:7};
 const rSort=a=>a.slice().sort((p,q)=>(GORD[RC.T[RC.R[p][0]][2]]??9)-(GORD[RC.T[RC.R[q][0]][2]]??9)||p-q);
-const RSRC=`<p class="rsrc">レシピは各Modの jar 内のレシピデータ（JSON）から読み取ったものです（このパックのKubeJS・データパックにレシピを変更・追加するものはありません。KubeJSによる調整はレシピ以外で、たとえば種族「ヴァンパイア」が食べられる物のタグ kubejs/data/neoorigins/tags/item/vampire_foods.json があります）。読み取りに対応していない種類のレシピは載っていません。アイコンは各Modの jar 内テクスチャ／ロゴを、個人用Wikiの表示目的で使用しています。</p>`;
+const RSRC=`<p class="rsrc">レシピは各Modの jar 内のレシピデータ（JSON）から読み取ったものです（このパックのKubeJS・データパックにレシピを変更・追加するものはありません）。読み取りに対応していない種類のレシピは載っていません。アイコンは各Modの jar 内テクスチャ／ロゴを、個人用Wikiの表示目的で使用しています。</p>`;
 // 名前ページの「作り方」「材料として使う」。データが届く前は「読み込み中」、何も無ければ章ごと出さない
 ﻿function fillNameRcp(el,keys,part){
  if(!RC){if(rcSt===3){el.innerHTML='';return}el.innerHTML='<p class="mut small">レシピを読み込んでいます…</p>';
@@ -843,7 +847,7 @@ function pageHub(i){
  <nav class="fnav">${i>0?`<a href="#/hub/${i-1}">← ${pad2(i)} ${esc(hubTitle(i-1)[0])}</a>`:'<span></span>'}<a href="#/hubs">特集の一覧</a>${i<n-1?`<a href="#/hub/${i+1}">${pad2(i+2)} ${esc(hubTitle(i+1)[0])} →</a>`:'<span></span>'}</nav>`;
  app.querySelectorAll('.mcard').forEach(e=>e.onclick=()=>location.hash='#/m/'+encodeURIComponent(e.dataset.k));window.scrollTo(0,0)}
 function pageHome(){
- const ex=['魔法 始め方','鉱石 倍化','オリジン 変更','マナ 共有','ME チャンネル','ガイアの守護者','鉱石 5倍','敵 レベル','イグニス','ポンダー 歯車','人間性','Create ストレス','インスクリプション'];
+ const ex=['魔法 始め方','マナ 共有','ボス 場所','敵 レベル','イグニス','ポンダー 歯車','人間性','Create ストレス','インスクリプション','栄養 バフ','スキルツリー 振り直し','SWEM 馬'];
  const faq=A.filter(a=>a[2]===0);
  const tot={};A.forEach(a=>tot[a[2]]=(tot[a[2]]||0)+1);
  // 表紙用のメタ情報（表示のみ。データは読むだけ）
@@ -857,18 +861,18 @@ function pageHome(){
  <div class="csub"><b>入っているmod全部</b><span>EVERY MOD IN MINECRAFT_TROJAN</span></div>
  <div class="sticker" aria-label="全${nMods}件収録"><i>全</i><b>${nMods}</b><u>件収録!</u></div>
  </section>
- <p class="lead">このワールドに入っている ${nMods} 個の Mod について、ゲーム内ガイドブック・アイテムや能力の説明文・設定ファイル・このパック向けの解説をまとめて検索できます。上の検索欄に、知りたいことを単語で入れてください（複数の単語はスペースで区切ると、すべてを含む記事が出ます）。日本語で検索すると、英語の記事も対応する英語名で探します。</p>
+ <p class="lead">このワールドに入っている ${nMods} 個の Mod（現行）について、ゲーム内ガイドブック・アイテムや能力の説明文・設定ファイル・このパック向けの解説をまとめて検索できます。上の検索欄に、知りたいことを単語で入れてください（複数の単語はスペースで区切ると、すべてを含む記事が出ます）。日本語で検索すると、英語の記事も対応する英語名で探します。</p>
  <div class="kick">SEARCH EXAMPLES — 検索の例</div>
  <div class="chips">${ex.map(x=>`<a class="chip" href="#/s/${encodeURIComponent(x)}">${esc(x)}</a>`).join('')}</div>
  <h2><em>FEATURE</em> 連携テーマ特集 ${M.hubs.length}本</h2>
  <p class="note" style="margin-top:0">Mod同士のつながりをテーマごとに。解説・関わるMod・関連記事をまとめた特集ページです。</p>
  ${hubCards(false)}<p><a class="chip" href="#/hubs">特集の一覧へ →</a></p>
  <h2><em>収録内容</em> CONTENTS</h2>
- <div class="toc">${SRC.map((s,i)=>`<a href="${i===5||i===6||i===3||i===4?'#/s/'+encodeURIComponent(' ')+'?src='+i:'#/list/'+i}"><span>${esc(s)}</span><em>${(tot[i]||0).toLocaleString()}件</em></a>`).join('')}</div>
+ <div class="toc">${SRC.map((s,i)=>!tot[i]?'':`<a href="${i===5||i===6||i===3||i===4?'#/s/'+encodeURIComponent(' ')+'?src='+i:'#/list/'+i}"><span>${esc(s)}</span><em>${(tot[i]||0).toLocaleString()}件</em></a>`).join('')}</div>
  <p class="note">記事の合計：${A.length.toLocaleString()} 本（うち設定ファイル ${(tot[CFG]||0).toLocaleString()} 本。検索では設定ファイルを最初は外しています）。アイテム・ブロック・モブなどの名前：${N.length.toLocaleString()} 件。<br>データ作成日：${M.built}。Mod を追加・更新したら作り直す必要があります。</p>
  <h2><em>特集</em> よくある質問</h2>${(()=>{const g={};faq.forEach(a=>{const c=a[4].replace(/^[^・]*・/,'');(g[c]=g[c]||[]).push(a)});return Object.entries(g).map(([c,l])=>`<div class="kick" style="margin-top:14px">${esc(c)}</div><div class="list cols">${l.map(a=>`<a href="#/a/${a[0]}">${esc(a[3])}</a>`).join('')}</div>`).join('')})()}
  <h2><em>主要Mod</em> S TIER</h2><div class="chips">${Object.keys(M.mods).filter(k=>TIER[k]==='S').sort((a,b)=>TSC[b]-TSC[a]).map(k=>`<a class="chip" href="#/m/${encodeURIComponent(k)}">${esc(M.mods[k].n)}</a>`).join('')}<a class="chip" href="#/mods">ほかのModはMod一覧へ</a></div>
- <h2>読みもの</h2><div class="chips"><a class="chip" href="#/hubs">連携テーマ特集</a><a class="chip" href="#/guide">進め方・連携・改善点</a><a class="chip" href="#/list/7">用語集</a><a class="chip" href="#/mods">Mod一覧</a><a class="chip" href="#/list/2">オリジン（種族）一覧</a></div>`;
+ <h2>読みもの</h2><div class="chips"><a class="chip" href="#/hubs">連携テーマ特集</a><a class="chip" href="#/guide">進め方・連携・改善点</a><a class="chip" href="#/list/7">用語集</a><a class="chip" href="#/mods">Mod一覧</a></div>`;
 }
 function route(){
  // ? より前（ページ）と後（パラメータ）を分けてから解く（名前や検索語に ? & + が入っていても崩れないように）
@@ -905,7 +909,7 @@ function sugCompute(v){
   const seen=new Map();for(const e of searchNames(terms,ql,false)){let r=seen.get(e.k);if(!r){if(seen.size>=6)continue;seen.set(e.k,r={e,n:0})}r.n++}
   for(const {e,n} of seen.values())out.push({g:'名前（アイテム等）',h:nhref(e.k),l:e.k,m:e.ty+' · '+(modName(e.mod)||e.mod)+(n>1?` ほか${n-1}`:'')});
   // 記事（タイトル）：設定ファイルは「設定も含める」が ON のときだけ
-  const as=[];for(const a of A){if(a[2]===CFG&&!incCfg)continue;if(!terms.every(tm=>tm.v.some(x=>a.tl.includes(x))))continue;const c=titleCores(a);
+  const as=[];for(const a of A){if(isCfgA(a)&&!incCfg)continue;if(!terms.every(tm=>tm.v.some(x=>a.tl.includes(x))))continue;const c=titleCores(a);
    as.push([(c.some(x=>x===ql||x===qk)?100:c.some(pre)?50:0)+PRI[a[2]]+(a[6]?4:0)-a.tl.length/20,a])}
   as.sort((x,y)=>y[0]-x[0]).slice(0,6).forEach(([,a])=>out.push({g:'記事',h:'#/a/'+a[0],l:a[3],m:SRC[a[2]]+(a[1]?' · '+modName(a[1]):'')}));
  }
