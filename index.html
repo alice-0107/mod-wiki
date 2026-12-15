@@ -226,6 +226,7 @@ a.rch:hover{background:var(--y)}
 .rleg{padding:0 10px 10px;display:grid;gap:4px}
 .rleg>div>b{font-family:var(--mono);display:inline-block;width:18px}
 .rsteps{margin:0;padding-left:22px;font-size:13px}
+.acq-k{margin:10px 0 2px}.acq-c{margin:2px 0 6px}.ulist{margin:6px 0 6px 20px;line-height:1.8}.acl{margin:6px 0}
 .rx{border-top:1px dashed #111;padding:4px 10px;font:400 12px/1.6 var(--mono)}
 .rmore{margin:6px 0}
 .rsrc{font:400 11px/1.6 var(--mono);color:var(--mut);margin-top:10px}
@@ -260,7 +261,7 @@ a.rch:hover{background:var(--y)}
 <main id="app"><div id="loading">データを読み込んでいます…</div></main>
 <script>
 const WIKI={A:[],add(a){for(const x of a)this.A.push(x)},meta(m){this.M=m},dict(d){this.D=d},names(n){this.N=n},links(l){this.L=l},
- icons(o){this.IC=o},iconAtlas(k,u){if(this.onAtlas)this.onAtlas(k,u)},rindex(o){this.RX=o},recipes(k,n,o){(this.RCP=this.RCP||[])[k]={n,o}}};
+ icons(o){this.IC=o},iconAtlas(k,u){if(this.onAtlas)this.onAtlas(k,u)},rindex(o){this.RX=o},aindex(o){this.AX=o},acq(o){this.ACQ=Object.assign(this.ACQ||{},o)},recipes(k,n,o){(this.RCP=this.RCP||[])[k]={n,o}}};
 </script>
 <script src="data/meta.js"></script>
 <script src="data/dict.js"></script>
@@ -268,6 +269,7 @@ const WIKI={A:[],add(a){for(const x of a)this.A.push(x)},meta(m){this.M=m},dict(
 <script src="data/links.js"></script>
 <script src="data/icons.js"></script>
 <script src="data/recipes-idx.js"></script>
+<script src="data/acq-idx.js"></script>
 <script src="data/a00.js"></script>
 <script src="data/a01.js"></script>
 <script src="data/a02.js"></script>
@@ -676,7 +678,7 @@ function pageName(key,mp){
  const secHtml=(s,i)=>{const ic=s.es.map(e=>nIcon(e.mod,e.k,24)).find(Boolean)||'',mm=M.mods[s.mod];
   const open=mp?s.mod===mp:i<OPEN;
   return `<details class="nsec${mp&&s.mod===mp?' tgt':''}" id="nsec${i}" ${open?'open':''}><summary>${ic?`<span class="nsi">${ic}</span>`:''}<b>${esc(modName(s.mod)||s.mod)}</b> ${mm?catTag(s.mod)+tierTag(s.mod):''}${s.en?`<span class="nsen">${esc(s.en)}</span>`:''}${s.tys.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}<span class="nct mut small" data-ct></span></summary>
-  <div class="nsb"><div class="nsr" data-si="${i}" data-k="${esc(title)}"></div>${mm?`<p class="chips"><a class="chip" href="#/m/${encodeURIComponent(s.mod)}?ch=items">このModの名前一覧</a><a class="chip" href="#/m/${encodeURIComponent(s.mod)}">Modの詳細</a></p>`:''}</div></details>`};
+  <div class="nsb"><div class="acq" data-si="${i}"></div><div class="nsr" data-si="${i}" data-k="${esc(title)}"></div><div class="acu" data-si="${i}"></div>${mm?`<p class="chips"><a class="chip" href="#/m/${encodeURIComponent(s.mod)}?ch=items">このModの名前一覧</a><a class="chip" href="#/m/${encodeURIComponent(s.mod)}">Modの詳細</a></p>`:''}</div></details>`};
  app.innerHTML=`<div class="crumb"><a href="#/">ホーム</a> ／ 名前ページ ／ ${tys.map(esc).join('・')}</div>
  <div class="box npage"><h1>${[e0,...es].map(e=>nIcon(e.mod,e.k,32)).find(Boolean)||''}${esc(title)} ${tys.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}</h1>
  ${ens.length?`<div class="nen">${ens.map(esc).join(' ／ ')}</div>`:''}${jas.length?`<div class="mut small">日本語名：${jas.map(esc).join('、')}</div>`:''}
@@ -684,7 +686,7 @@ function pageName(key,mp){
  ${multi?`<p class="dupnote"><b>同じ名前が ${secs.length} 件（${mods.size} 個のMod）にあります。</b>別々の物なので、Modごとの節に分けてレシピを並べています。${mp&&mods.has(mp)?`「${esc(modName(mp)||mp)}」の物を先頭にしています。`:''}</p>`:''}
  <table class="ntab"><tr><th>種類</th><th>MOD</th><th>英語名</th><th></th></tr>${es.map(e=>`<tr><td><span class="badge">${esc(e.ty)}</span></td><td>${modCell(e)}</td><td>${esc(e.en||'—')}</td><td>${multi?`<a href="#" class="njump" data-si="${secOf.get(e)}">この物の節へ ↓</a> `:''}${M.mods[e.mod]?`<a href="#/m/${encodeURIComponent(e.mod)}?ch=items">このModの名前一覧</a>`:''}</td></tr>`).join('')}</table>
  ${multi?'':mods.size>1?`<p class="mut small">同じ名前が ${mods.size} 個のModにあります。</p>`:''}</div>
- ${multi?`<h2><em>${secs.length}</em> Modごとの項目とレシピ</h2><p class="mut small">同じ名前でも別の物です。節の見出しを押すと開閉できます（先頭の ${mp?'指定のMod':OPEN+' 件'}は開いています）。レシピは、その Mod の物として作られる・使われるものだけを載せています。</p><div id="nsecs">${secs.map(secHtml).join('')}<div id="nother"></div></div>`:`<div id="nrcp" data-k="${esc(title)}"></div>`}
+ ${multi?`<h2><em>${secs.length}</em> Modごとの項目とレシピ</h2><p class="mut small">同じ名前でも別の物です。節の見出しを押すと開閉できます（先頭の ${mp?'指定のMod':OPEN+' 件'}は開いています）。レシピは、その Mod の物として作られる・使われるものだけを載せています。</p><div id="nsecs">${secs.map(secHtml).join('')}<div id="nother"></div></div>`:`<div class="acq" id="nacq"></div><div id="nrcp" data-k="${esc(title)}"></div><div class="acu" id="nuse"></div>`}
  <h2><em>${arts.length.toLocaleString()}</em> この名前が出てくる記事</h2>
  <p class="mut small">タイトル・本文に「${vs.map(esc).join('」「')}」が出てくる記事${cfgN?`。設定ファイルの ${cfgN} 件は外しています（検索の「設定も含める」と同じ）`:''}${multi?'。記事はModを区別できないため、同名の全Modぶんをまとめて探しています':''}</p>
  ${arts.length?`<div id="rl">${arts.slice(0,LIM).map(a=>resItem(a,terms,re)).join('')}</div>${arts.length>LIM?`<button class="chip more" id="more">さらに表示（残り ${arts.length-LIM} 件）</button>`:''}`:'<div class="box">この名前が出てくる記事はありません（名前の一覧にだけ載っています）。</div>'}
@@ -693,9 +695,10 @@ function pageName(key,mp){
  <p class="note">名前ページの表示 ${Math.round(performance.now()-t0)}ms</p>`;
  if(multi){
   app.querySelectorAll('.njump').forEach(a=>a.onclick=ev=>{ev.preventDefault();const d=document.getElementById('nsec'+a.dataset.si);if(d){d.open=true;d.scrollIntoView()}});
+  secs.forEach((sc,i)=>initAcq(app.querySelector('.acq[data-si="'+i+'"]'),app.querySelector('.acu[data-si="'+i+'"]'),sc.mod,[...sc.keys]));
   fillNameSecs(secs,[...new Set(es.map(e=>e.k))]);
   if(mp){const d=app.querySelector('.nsec.tgt');if(d)setTimeout(()=>d.scrollIntoView(),0)}
- }else{const rc=document.getElementById('nrcp');if(rc)fillNameRcp(rc,[...new Set(es.map(e=>e.k))])}
+ }else{initAcq(document.getElementById('nacq'),document.getElementById('nuse'),secs[0].mod,[...secs[0].keys]);const rc=document.getElementById('nrcp');if(rc)fillNameRcp(rc,[...new Set(es.map(e=>e.k))])}
  bindRes();let shown=LIM;const mb=document.getElementById('more');
  if(mb)mb.onclick=()=>{document.getElementById('rl').insertAdjacentHTML('beforeend',arts.slice(shown,shown+LIM).map(a=>resItem(a,terms,re)).join(''));shown+=LIM;bindRes();if(shown>=arts.length)mb.remove();else mb.textContent=`さらに表示（残り ${arts.length-shown} 件）`};
  if(!(multi&&mp))window.scrollTo(0,0);
@@ -735,6 +738,37 @@ function buildRC(){
   const ins=r[4].slice();if(r[5])for(const c of r[5].slice(2))ins.push(c);if(r[6]&&r[6].steps)for(const s of r[6].steps)for(const c of s.i)ins.push(c);
   for(const s of ins)for(const x of refs(s))for(const y of TG[x]||[x]){const n=NM[y];if(n&&n[2]){push(byIn,n[2],ri);push(byInI,y,ri)}}});
  RC={T:h.T,I:h.I,NM,TG,MD:h.MD,R,byOut,byIn,byMod,byOutI,byInI,nmKey};WIKI.RCP=null}
+
+// ===== 入手方法・使い道（data/acq-N.js：名前ページを開いた時に遅れて読む。無い時は何も出さない）=====
+let ACQS=0;const acqQ=[];
+function loadAcq(cb){const X=WIKI.AX;if(!X||!X.files){cb(false);return}if(WIKI.ACQ){cb(true);return}acqQ.push(cb);if(ACQS)return;ACQS=1;let n=X.files.length;
+ const fin=ok=>{ACQS=ok?2:3;acqQ.splice(0).forEach(f=>{try{f(ok)}catch(e){}})};
+ X.files.forEach(f=>{const sc=document.createElement('script');sc.src='data/'+f;sc.async=true;sc.onload=()=>{if(--n===0)fin(true)};sc.onerror=()=>fin(false);document.body.appendChild(sc)})}
+const AKIND=[['d','モブのドロップ'],['m','ブロックを壊して得る'],['c','チェスト（宝箱）から'],['g','生成（鉱石など）'],['t','取引'],['o','その他（スポーンエッグ・進捗の報酬など）']];
+function acqOf(mod,keys){const D=(WIKI.ACQ||{})[mod]||{},a=[],u=[];for(const k of keys){const o=D[k];if(o){a.push(...(o.a||[]));u.push(...(o.u||[]))}}return{a,u}}
+function initAcq(ea,eu,mod,keys){if(!ea&&!eu)return;const st={mod,keys,mk:0,us:0,ex:''};if(ea)ea._st=st;if(eu)eu._st=st;st.ea=ea;st.eu=eu;
+ loadAcq(ok=>{st.ok=ok;if(ea&&ea.isConnected)renderAcq(ea);if(eu&&eu.isConnected)renderUse(eu)})}
+function noteRc(el,mk,us,arr){let ea,eu;
+ if(el.id==='nrcp'){ea=document.getElementById('nacq');eu=document.getElementById('nuse')}
+ else{const b=el.closest('.nsb');if(!b)return;ea=b.querySelector('.acq');eu=b.querySelector('.acu')}
+ const st=(ea&&ea._st)||(eu&&eu._st);if(!st)return;st.mk=mk;st.us=us;st.ex=arr&&arr.length?arr.slice(0,3).map(x=>rLabel(x.i).t).join('、'):'';
+ if(ea&&ea.isConnected)renderAcq(ea);if(eu&&eu.isConnected)renderUse(eu)}
+function acqChip(e,sfx){const lab=esc(e[1]),d=e[2]?` <small class="mut">${esc(e[2])}</small>`:'';return e[3]?`<a class="rch" href="${nhref(e[3])}">${lab}${d}</a>`:`<span class="rch">${lab}${d}</span>`}
+function renderAcq(el){const st=el._st;if(!st)return;const{a}=st.ok?acqOf(st.mod,st.keys):{a:[]};
+ if(!a.length&&!st.mk){el.innerHTML='';return}
+ const hc=el.closest('.nsb')?' class="h3"':'';let h=`<h2${hc}><em>${(a.filter(e=>!/\+$/.test(e[0])).length+(st.mk?1:0)).toLocaleString()}</em> 入手方法</h2>`;
+ if(st.mk)h+=`<p class="acl"><b>クラフト・加工などで作れます</b>（下の「作り方」を参照）</p>`;
+ for(const[k,t] of AKIND){const xs=a.filter(e=>e[0]===k),more=a.find(e=>e[0]===k+'+');if(!xs.length)continue;
+  h+=`<p class="mut small acq-k"><b>${t}</b>（${xs.length+(more?'＋'+more[1]:'')}）</p><div class="chips acq-c">${xs.slice(0,8).map(acqChip).join('')}</div>${xs.length>8?`<button class="chip more acq-more" type="button" data-k="${k}">さらに表示（残り ${xs.length-8} 件）</button>`:''}${more?`<p class="mut small">ほか ${more[1]} 件は省略しています。</p>`:''}`}
+ h+=`<p class="rsrc">各Modの jar 内データ（戦利品表・ワールド生成・loot modifier）から機械的に読み取ったものです。確率や個数は条件によって変わります。村人・行商人の取引など、プログラム内で決まる入手方法は読み取れていません。同じ名前の別アイテムはまとめて表示されることがあります。</p>`;
+ el.innerHTML=h;
+ el.querySelectorAll('.acq-more').forEach(b=>b.onclick=()=>{const k=b.dataset.k,xs=a.filter(e=>e[0]===k);b.previousElementSibling.innerHTML=xs.map(acqChip).join('');b.remove()})}
+function renderUse(el){const st=el._st;if(!st)return;const{u}=st.ok?acqOf(st.mod,st.keys):{u:[]};
+ if(!u.length&&!st.us){el.innerHTML='';return}
+ const hc=el.closest('.nsb')?' class="h3"':'';let h=`<h2${hc}><em>${(u.length+(st.us?1:0)).toLocaleString()}</em> 使い道</h2><ul class="ulist">`;
+ if(st.us)h+=`<li><b>材料になります</b>：${st.us.toLocaleString()} 件のレシピで使われます${st.ex?`（できあがる物の例：${esc(st.ex)}）`:''}。詳しくは下の「材料として使う」をご覧ください。</li>`;
+ for(const e of u)h+=`<li>${esc(e[1])}</li>`;
+ el.innerHTML=h+'</ul><p class="rsrc">レシピは作り方のデータ、分類・燃料などは各Modの jar 内のタグ・データから読み取ったものです。推測は入れていません。</p>'}
 const RROLE={template:'鍛冶型',base:'ベース',addition:'追加素材',reagent:'中央',pedestal:'台座',catalyst:'触媒',tool:'道具',container:'容器',activation:'起動',extra:'追加',top:'上',bottom:'下'};
 const ABIL={axe:'斧',pickaxe:'ツルハシ',shovel:'シャベル',hoe:'クワ',shears:'ハサミ',sword:'剣'};
 const pct=p=>(Math.round(p*1000)/10)+'%';
@@ -746,7 +780,7 @@ function rLabel(i){
  if(r[0]==='#'){const mem=RC.TG[i]||[];const ex=mem.slice(0,6).map(m=>{const q=RC.NM[m];return q&&(q[0]||q[1])||RC.I[m]});
   return {t:(n[0]||n[1]||r)+' 系',id:r,ic:n[3],sub:mem.length?`例: ${ex.join('、')}${mem.length>6?' ほか':''}（全${mem.length}種）`:'このパックには当てはまるアイテムがありません'}}
  return {t:n[0]||n[1]||r,id:r,h:n[2]?nhref(n[2]):'',ic:n[3]}}
-function rChip(i,c,sfx){const L=rLabel(i),cnt=L.u?(c?` <b>${c.toLocaleString()}mB</b>`:''):c&&c!==1?` <b>×${c}</b>`:'';
+function rChip(i,c,sfx){const L=rLabel(i),cnt=L.u?(c&&c>1?` <b>${c.toLocaleString()}mB</b>`:''):c&&c!==1?` <b>×${c}</b>`:'';
  const body=`${icon(L.ic,24)}<span>${esc(L.t)}${cnt}${sfx||''}${L.sub?`<small class="rsub">${esc(L.sub)}</small>`:''}</span>`;
  return L.h?`<a class="rch" href="${L.h}" title="${esc(L.id)}">${body}</a>`:`<span class="rch" title="${esc(L.id)}">${body}</span>`}
 const sDec=s=>typeof s==='number'?{r:[s],c:1}:{r:[].concat(s.r),c:s.c||1,k:s.k,ex:s.ex,d:s.d};
@@ -758,7 +792,7 @@ function gridHtml(g){const w=g[0],keys=new Map();
  return [`<div class="rgrid" style="grid-template-columns:repeat(${w},40px)">${cells}</div>`,`<div class="rleg">${[...keys.values()].map(([c,s])=>`<div><b>${c}</b>${slotHtml(s)}</div>`).join('')}</div>`]}
 const stepName=t=>(RC.T.find(x=>x[0]===t)||[t,t])[1];
 function xHtml(x){if(!x)return '';const a=[];
- if(x.exp)a.push('経験値 '+x.exp);if(x.time)a.push('時間 '+(x.time/20)+'秒');if(x.mana)a.push('マナ '+x.mana.toLocaleString());if(x.source)a.push('ソース '+x.source.toLocaleString());
+ if(x.note)a.push(x.note);if(x.exp)a.push('経験値 '+x.exp);if(x.time)a.push('時間 '+(x.time/20)+'秒');if(x.mana)a.push('マナ '+x.mana.toLocaleString());if(x.source)a.push('ソース '+x.source.toLocaleString());
  if(x.heat)a.push(x.heat==='superheated'?'超加熱が必要':x.heat==='heated'?'加熱が必要':'熱：'+x.heat);if(x.energy)a.push('エネルギー '+x.energy.toLocaleString());if(x.tech)a.push('技術レベル '+x.tech);
  if(x.mode)a.push(x.mode==='inscribe'?'上・下の材料は消費しない（inscribe）':'上・下の材料も消費する（press）');if(x.how)a.push({water:'水に投げ込む',lava:'溶岩に投げ込む',explosion:'爆発に巻き込む'}[x.how]||x.how);
  if(x.pentacle)a.push('ペンタクル '+x.pentacle);if(x.loops&&x.loops>1)a.push('手順を '+x.loops+' 回くり返す');if(x.mainP!=null&&x.mainP<1)a.push('成功率 '+pct(x.mainP));
@@ -793,6 +827,7 @@ const RSRC=`<p class="rsrc">レシピは各Modの jar 内のレシピデータ�
  el.innerHTML=h?h+(part?'':RSRC):(part?'<p class="mut small">この Mod の物としてのレシピは、読み取れた範囲では見つかりませんでした。</p>':'');
  let shown=LM;const mb=el.querySelector('.rmkm');if(mb)mb.onclick=()=>{el.querySelector('.rmk').insertAdjacentHTML('beforeend',make.slice(shown,shown+LM*2).map(rCard).join(''));shown+=LM*2;if(shown>=make.length)mb.remove();else mb.textContent=`さらに表示（残り ${make.length-shown} 件）`};
  const ub=el.querySelector('.rusem');if(ub)ub.onclick=()=>{el.querySelector('.ruse').innerHTML=arr.map(x=>rChip(x.i,0,` <small class="mut">${esc(x.t)}</small>`)).join('');ub.remove()};
+ try{noteRc(el,make.length,use.length,arr)}catch(e){}
  return {make:make.length,use:use.length}}
 // 改善6：同名が複数あるときの名前ページ。節（Mod）ごとに、その Mod の物としての作り方・材料を分けて出す。
 //   どの節にも当てはめられなかったレシピ（Modを特定できないタグ名の材料など）は最後にまとめる
