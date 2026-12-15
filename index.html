@@ -349,8 +349,9 @@ function bindRes(){app.querySelectorAll('.res').forEach(e=>e.onclick=()=>{locati
 let cur={q:''};
 const CFG=SRC.indexOf('設定ファイル');
 const isCfgA=a=>a[2]===CFG&&!/^設定ファイルの説明：/.test(a[3]);// 「設定ファイルの説明：…」（Modごとの役割まとめ）は検索から外さない
-// 9. 設定ファイルの記事は「すべて」での検索から既定で外す。「設定も含める」スイッチで出す（選択はブラウザに記憶）
-let incCfg=false;try{incCfg=localStorage.getItem('wiki.incCfg')==='1'}catch(e){}
+// 9. 設定ファイルの記事は「すべて」での検索に既定で含める（症状・項目名から設定を引けるようにするため）。「設定も含める」スイッチを OFF にすると外せる。
+// 選択はブラウザに記憶し、明示的に OFF（'0'）を保存している場合はその選択を尊重する。未設定のときは ON。
+let incCfg=true;try{incCfg=localStorage.getItem('wiki.incCfg')!=='0'}catch(e){}
 // 10. 検索結果の並べ方：Mod別に束ねる（既定）／関連度順
 let view='mod';try{view=localStorage.getItem('wiki.view')==='flat'?'flat':'mod'}catch(e){}
 const pad2=n=>String(n).padStart(2,'0');
@@ -446,7 +447,7 @@ function pageSearch(q,src,mod,o){
  let h=`<div class="ixh"><h1>SEARCH<br>INDEX</h1><div class="q">「<b>${esc(q)}</b>」の索引 — 記事 ${res.length.toLocaleString()}件${grouped?` / ${grpAll.length} Mod`:''}</div></div>${tabs}<div class="filters"><span class="mut small">${res.length} 件（${Math.round(performance.now()-t0)}ms）</span>
  <span class="chips"><button class="chip ${src===''?'on':''}" data-src="">すべて</button>${SRC.map((s,i)=>cnt[i]?`<button class="chip ${sn===i?'on':''}" data-src="${i}">${esc(s)} <small>${cnt[i]}</small></button>`:'').join('')}</span>
  <select id="modsel"><option value="">Modで絞り込む</option>${mods.map(k=>`<option value="${esc(k)}" ${mod===k?'selected':''}>${esc(modName(k))}</option>`).join('')}</select>${catSel(cat,acc)}</div>
- <div class="filters"><button class="sw ${incCfg?'on':''}" id="inccfg" type="button" role="switch" aria-checked="${incCfg}" title="「すべて」で検索したとき、設定ファイルの記事も結果に入れます"><span>設定も含める</span><b>${incCfg?'ON':'OFF'}</b></button>${jaSw()}
+ <div class="filters"><button class="sw ${incCfg?'on':''}" id="inccfg" type="button" role="switch" aria-checked="${incCfg}" title="「すべて」で検索したとき、設定ファイルの記事も結果に入れます（既定は ON。OFF にすると設定ファイルを外します）"><span>設定も含める</span><b>${incCfg?'ON':'OFF'}</b></button>${jaSw()}
  ${mod?'':`<span class="seg" role="group" aria-label="並べ方"><button type="button" data-view="mod" class="${view==='mod'?'on':''}">Mod別</button><button type="button" data-view="flat" class="${view==='flat'?'on':''}">関連度順</button></span>`}</div>`;
  if(hidN)h+=`<div class="mut small">設定ファイルの ${hidN.toLocaleString()} 件は外しています（「設定も含める」を ON にするか、「設定ファイル」を押すと表示）</div>`;
  if(cat)h+=`<div class="mut small">カテゴリ「${esc(M.cats[cat][0])}」のModの記事だけを表示しています（Mod指定のない記事は外れます）</div>`;
@@ -581,7 +582,7 @@ function pageMod(k,ch){
  const rx=RIX&&RIX.mods[k];
  if(rx)B.rcp=`<div class="mmeta">このModの jar に入っているレシピのうち、読み取れたもの ${rx.n.toLocaleString()} 件（種類別）。種類を押すと完成品を絞り込みます。</div><div class="chips" id="rty"><button class="chip on" type="button" data-t="">すべて <small>${rx.n.toLocaleString()}</small></button>${Object.entries(rx.t).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<button class="chip" type="button" data-t="${esc(t)}">${esc(t)} <small>${n.toLocaleString()}</small></button>`).join('')}</div><div id="mrcp" data-k="${esc(k)}"></div>`+RSRC;
  if(nArt)B.arts=`<input id="mq" class="fin" type="search" placeholder="このModの記事を絞り込む" autocomplete="off"><div id="ml">${Object.entries(groups).sort((x,y)=>x[0]-y[0]).map(([s,arr])=>`<h3>${esc(SRC[s])}（${arr.length}）</h3><div class="list cols">${arr.map(a=>`<a href="#/a/${a[0]}" data-h="${esc(a.h.slice(0,4000))}">${esc(a[3])}</a>`).join('')}</div>`).join('')}</div>`;
- if(cfg.length){const cs=cfg.filter(a=>/^設定ファイルの説明：/.test(a[3])),cr=cfg.filter(a=>!/^設定ファイルの説明：/.test(a[3]));B.cfg=(cs.length?`<p><b>何の設定が書いてあるか：</b></p>${artList(cs)}`:'')+`<p class="mut small">サーバーの設定ファイルの中身（${cr.length} 件）。各記事の先頭に「このファイルの役割」を付けています。数値の調整を確かめたいときに。</p>`+(cr.length>12?`<details class="cfgd"><summary>設定ファイルの記事 ${cr.length} 件を表示</summary>${artList(cr)}</details>`:artList(cr))}
+ if(cfg.length){const cs=cfg.filter(a=>/^設定ファイルの説明：/.test(a[3])),cr=cfg.filter(a=>!/^設定ファイルの説明：/.test(a[3]));B.cfg=(cs.length?`<p><b>何の設定が書いてあるか：</b></p>${artList(cs)}`:'')+`<p class="mut small">サーバーの設定ファイルの中身（${cr.length} 件）。各記事の先頭に「このファイルの役割」と「困ったときの見方」（症状から探す・変える前の注意）を付けています。「重い」「湧きすぎる」「ダメージが大きすぎる」のような症状でも検索できます。</p>`+(cr.length>12?`<details class="cfgd"><summary>設定ファイルの記事 ${cr.length} 件を表示</summary>${artList(cr)}</details>`:artList(cr))}
  B.url=m.url?`<p><a class="ext" href="${esc(m.url)}" target="_blank" rel="noopener">公式ページを開く ↗</a> <span class="mmeta">${esc(m.url)}</span></p>`+(m.us?`<p class="mut small">リンクの出典：${esc(m.us)}</p>`:'')+`<p class="mut small">外部のサイトです。インターネットにつながっていないと開けません（このWiki自体はオフラインで読めます）。</p>`:`<p class="mut small">確認できた公式ページはありません（jar内の記載・Modrinth のファイル照合のどちらでも確認できなかったため、推測のURLは載せていません）。</p>`;
  const keys=Object.keys(S).filter(x=>B[x]);
  const ttl=x=>x==='rcp'?`${S[x][1]}（${rx.n.toLocaleString()}件）`:x==='arts'?`${S[x][1]}（${nArt}件）`:x==='cfg'?`${S[x][1]}（${cfg.length}件）`:S[x][1];
@@ -869,7 +870,7 @@ function pageHome(){
  ${hubCards(false)}<p><a class="chip" href="#/hubs">特集の一覧へ →</a></p>
  <h2><em>収録内容</em> CONTENTS</h2>
  <div class="toc">${SRC.map((s,i)=>!tot[i]?'':`<a href="${i===5||i===6||i===3||i===4?'#/s/'+encodeURIComponent(' ')+'?src='+i:'#/list/'+i}"><span>${esc(s)}</span><em>${(tot[i]||0).toLocaleString()}件</em></a>`).join('')}</div>
- <p class="note">記事の合計：${A.length.toLocaleString()} 本（うち設定ファイル ${(tot[CFG]||0).toLocaleString()} 本。検索では設定ファイルを最初は外しています）。アイテム・ブロック・モブなどの名前：${N.length.toLocaleString()} 件。<br>データ作成日：${M.built}。Mod を追加・更新したら作り直す必要があります。</p>
+ <p class="note">記事の合計：${A.length.toLocaleString()} 本（うち設定ファイル ${(tot[CFG]||0).toLocaleString()} 本。検索では設定ファイルも対象です。外したいときは検索結果の「設定も含める」を OFF にしてください）。アイテム・ブロック・モブなどの名前：${N.length.toLocaleString()} 件。<br>データ作成日：${M.built}。Mod を追加・更新したら作り直す必要があります。</p>
  <h2><em>特集</em> よくある質問</h2>${(()=>{const g={};faq.forEach(a=>{const c=a[4].replace(/^[^・]*・/,'');(g[c]=g[c]||[]).push(a)});return Object.entries(g).map(([c,l])=>`<div class="kick" style="margin-top:14px">${esc(c)}</div><div class="list cols">${l.map(a=>`<a href="#/a/${a[0]}">${esc(a[3])}</a>`).join('')}</div>`).join('')})()}
  <h2><em>主要Mod</em> S TIER</h2><div class="chips">${Object.keys(M.mods).filter(k=>TIER[k]==='S').sort((a,b)=>TSC[b]-TSC[a]).map(k=>`<a class="chip" href="#/m/${encodeURIComponent(k)}">${esc(M.mods[k].n)}</a>`).join('')}<a class="chip" href="#/mods">ほかのModはMod一覧へ</a></div>
  <h2>読みもの</h2><div class="chips"><a class="chip" href="#/hubs">連携テーマ特集</a><a class="chip" href="#/guide">進め方・連携・改善点</a><a class="chip" href="#/list/7">用語集</a><a class="chip" href="#/mods">Mod一覧</a></div>`;
